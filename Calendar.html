@@ -292,15 +292,24 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 
 #cat-menu #open-sky{top:236px;background:#e2defd;border-color:#aa95ca;box-shadow:inset 0 0 0 4px #fff9,0 4px #9981bd;color:#655387}
 #memories{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;border-radius:0;color:#fff6dc;background:radial-gradient(ellipse at 70% 85%,#e2a1b768,transparent 42%),linear-gradient(165deg,#0c1536,#32356a 58%,#ae87b5);overflow:hidden}
-#memories:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff8cf 1px,transparent 1.5px) 0 0/119px 157px,radial-gradient(circle,#fff9 .7px,transparent 1.2px) 17px 11px/73px 83px,radial-gradient(circle,#fff7 .6px,transparent 1px) 21px 0/43px 67px;transform:rotate(-14deg) scale(1.5)}
+#sky-dust{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#sky-dust i{position:absolute;width:var(--size);height:var(--size);background:#fff9df;border-radius:50%;box-shadow:0 0 6px #e1eaff;animation:twinkle var(--period) ease-in-out var(--phase) infinite}
+#sky-dust i:nth-child(7n){border-radius:0;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);background:#fff0bf}
+@keyframes twinkle{0%,100%{opacity:.16;transform:scale(.62)}44%{opacity:.62}58%{opacity:1;transform:scale(1.32)}75%{opacity:.42}}
 .sky-top{display:flex;align-items:center;gap:10px;padding:22px 5vw 0;position:relative}
 .sky-top strong{font:clamp(23px,4vw,38px) CalendarHand,cursive;margin-right:auto}
 #memories .sky-top button{background:#ffffff18;border:1px solid #fff6;color:#fff4cf;box-shadow:none;padding:8px 14px}
 #sky-message{position:relative;margin:8px 5vw;font:17px CalendarHand,cursive}
 #memory-field{position:absolute;inset:110px 4% 15%;overflow:auto;overscroll-behavior:contain}
-#memory-field .memory-star{position:absolute;width:62px;height:62px;padding:5px;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;animation:starglow 3s ease-in-out infinite alternate}
+#memory-field .memory-star{position:absolute;width:62px;height:62px;padding:5px;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;animation:starglow var(--period) ease-in-out var(--phase) infinite}
 .memory-star svg{width:100%;transition:scale .22s}.memory-star:hover svg{scale:1.2}
-@keyframes starglow{from{filter:drop-shadow(0 0 5px #ffcf7399)}to{filter:drop-shadow(0 0 16px #ffde89)}}
+@keyframes starglow{
+ 0%,100%{opacity:.68;filter:drop-shadow(0 0 4px #ffbf61)}
+ 43%{opacity:1;filter:brightness(1.25) drop-shadow(0 0 11px #ffdb78) drop-shadow(0 0 19px #ffb754aa)}
+ 65%{opacity:.84;filter:drop-shadow(0 0 7px #ffcd79)}
+ 76%{opacity:1;filter:brightness(1.1) drop-shadow(0 0 12px #ffdb78)}
+}
+@media(prefers-reduced-motion:reduce){#sky-dust i,#memory-field .memory-star{animation:none}}
 .ridge{position:absolute;bottom:0;left:0;width:100%;height:15%;pointer-events:none}
 #memory-card{width:min(420px,92vw);max-height:88svh;padding:36px 19px 20px;background:#fffbf1;color:#594862;border:0;border-radius:12px;text-align:center}
 #memory-card::backdrop{background:#12183288;backdrop-filter:blur(6px)}
@@ -897,7 +906,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p class="hint">使用键盘左右方向键翻页 · 手机可左右滑动</p>
 </main>
 <dialog id="memories" aria-label="看星星">
-<div class="sky-top"><strong>我们的星空</strong><button id="star-add" hidden>＋ 添加星星</button><button id="sky-close" aria-label="退出星空">×</button></div>
+<div id="sky-dust" aria-hidden="true"></div><div class="sky-top"><strong>我们的星空</strong><button id="star-add" hidden>＋ 添加星星</button><button id="sky-close" aria-label="退出星空">×</button></div>
 <p id="sky-message" role="status"></p><div id="memory-field"></div>
 <svg class="ridge" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#584f86" d="M0 37L112 15L245 70L316 47L525 99L757 31L835 60L1040 20L1200 65V140H0Z"/><path fill="#27284d" d="M0 53Q260 117 460 80T850 89L1200 40V140H0Z"/><path fill="#171933" d="M0 80Q330 151 576 98T1200 96V140H0Z"/></svg>
 </dialog>
@@ -1597,7 +1606,7 @@ $('export-html').onclick=async()=>{
  copy.querySelector('#auth-form').hidden=false;copy.querySelector('#editor-form').hidden=true;
  setCalendarYear(copy,pages[0].dataset.date);
  copy.querySelector('#jump').setAttribute('value','2026-12-13');copy.querySelector('#progress').textContent='第 1 / 384 天';
- copy.querySelector('#memory-field').replaceChildren();copy.querySelector('#star-photo').removeAttribute('src');copy.querySelector('#star-story').textContent='';copy.querySelector('#leaping-cat')?.remove();copy.querySelector('#buddy').style.opacity='';copy.querySelector('#pull-cord').classList.remove('down');copy.querySelector('#cat-menu').setAttribute('inert','');copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
+ copy.querySelector('#sky-dust').replaceChildren();copy.querySelector('#memory-field').replaceChildren();copy.querySelector('#star-photo').removeAttribute('src');copy.querySelector('#star-story').textContent='';copy.querySelector('#leaping-cat')?.remove();copy.querySelector('#buddy').style.opacity='';copy.querySelector('#pull-cord').classList.remove('down');copy.querySelector('#cat-menu').setAttribute('inert','');copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
  copy.querySelector('title').textContent='2027 · 日历';
  const blob=new Blob(['<!DOCTYPE html>\n'+copy.outerHTML],{type:'text/html;charset=utf-8'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='2027日历-可分享.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -1885,6 +1894,25 @@ $('finish-play').onclick=()=>room.close();
 room.addEventListener('close',()=>{cancelAnimationFrame(playFrame);kitten.classList.remove('cuddle')});
 const nightSky=$('memories'), memoryCard=$('memory-card'), field=$('memory-field');
 let memories=[],selectedStar=null,starSaving=false;
+function setTwinkle(element,seconds){
+ element.style.setProperty('--period',seconds+'s');
+ element.style.setProperty('--phase',-Math.random()*seconds+'s');
+}
+function fillSky(){
+ const dust=$('sky-dust');
+ if(dust.childElementCount)return;
+ const dots=document.createDocumentFragment();
+ for(let i=1;i<=260;i++){
+   const point=document.createElement('i');
+   point.style.left=Math.random()*100+'%';
+   point.style.top=Math.random()*100+'%';
+   const size=i%7===0?5+Math.random()*7:1+Math.random()*2;
+   point.style.setProperty('--size',size+'px');
+   setTwinkle(point,1.8+Math.random()*4);
+   dots.append(point);
+ }
+ dust.append(dots);
+}
 function placeStars(){
  field.replaceChildren();
  const cols=Math.max(3,Math.floor(field.clientWidth/110));
@@ -1901,7 +1929,7 @@ function placeStars(){
    star.type='button';star.className='memory-star';
    star.style.left=((cell%cols+.5+.15*Math.sin(i*42))/cols*100)+'%';
    star.style.top=((row+.5+.17*Math.cos(i*13))/rows+Math.floor(i/count))*100+'%';
-   star.style.animationDelay=-i*.61+'s';
+   setTwinkle(star,2.4+Math.random()*1.8);
    star.setAttribute('aria-label','回忆 '+(i+1)+' '+memory.text.slice(0,24));
    star.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6Q35 5 42 22L58 25Q62 27 48 41L50 56Q49 60 32 50L15 57Q11 56 16 40L4 27Q3 24 23 22Z" fill="#ffdc79" stroke="#fff2bf" stroke-width="3" stroke-linejoin="round"/><path d="M22 28L28 26L32 18" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
    star.onclick=()=>showMemory(memory);
@@ -1968,7 +1996,7 @@ $('star-form').onsubmit=async e=>{
 };
 $('open-sky').onclick=async()=>{
  menu(false);taps=0;field.replaceChildren();$('star-add').hidden=true;
- nightSky.showModal();$('sky-message').textContent='正在寻找星星……';
+ nightSky.showModal();fillSky();$('sky-message').textContent='正在寻找星星……';
  try{
    memories=ticketSite?await loadSky():await get('settings','memories')||[];
    if(!nightSky.open)return;
