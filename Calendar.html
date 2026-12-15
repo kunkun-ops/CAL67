@@ -272,10 +272,10 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 }
 @keyframes cat-love{from{opacity:0;transform:translateY(0)}30%{opacity:1}to{opacity:0;transform:translateY(-60px)}}
 
-#pull-cord{position:fixed;z-index:8;top:0;left:clamp(22px,4vw,64px);width:6px;height:292px;transform:translateY(-226px);pointer-events:none;filter:drop-shadow(2px 4px 3px #71433824);animation:cord-intro .85s ease-out}
+#pull-cord{position:fixed;z-index:8;top:0;left:clamp(22px,4vw,64px);width:6px;height:387px;transform:translateY(-321px);pointer-events:none;filter:drop-shadow(2px 4px 3px #71433824);animation:cord-intro .85s ease-out}
 #pull-cord:before{content:"";position:absolute;inset:-180px 0 0;border-radius:5px;background:repeating-linear-gradient(145deg,#be7e62 0 3px,#ffdea4 3px 6px)}
 #pull-cord.down{transform:none}
-@keyframes cord-intro{from{transform:translateY(-315px)}70%{transform:translateY(-215px)}to{transform:translateY(-226px)}}
+@keyframes cord-intro{from{transform:translateY(-415px)}70%{transform:translateY(-310px)}to{transform:translateY(-321px)}}
 #pull-bell{position:absolute;bottom:-12px;left:-10px;width:26px;height:26px;border-radius:50%;border:2px solid #ba724a;background:radial-gradient(circle at 30% 25%,#fffbc9 0 12%,transparent 14%),linear-gradient(#ffdf79 52%,#b87546 52% 60%,#ffbd54 60%)}
 #pull-bell:before{content:"";position:absolute;left:7px;bottom:2px;width:7px;height:7px;background:#955543;border-radius:50%}
 #pull-bell:after{content:"";position:absolute;top:-12px;left:-6px;width:34px;height:13px;background:#df7690;clip-path:polygon(0 0,50% 35%,100% 0,94% 100%,50% 65%,6% 100%)}
@@ -289,6 +289,26 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 @keyframes tag-rock{0%{rotate:-15deg}45%{rotate:12deg}70%{rotate:-5deg}100%{rotate:0deg}}
 #leaping-cat{position:fixed;z-index:7;transform-origin:50% 90%;cursor:pointer;overflow:visible}
 @media(max-height:440px){#pull-cord{top:-28px}}
+
+#cat-menu #open-sky{top:236px;background:#e2defd;border-color:#aa95ca;box-shadow:inset 0 0 0 4px #fff9,0 4px #9981bd;color:#655387}
+#memories{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;border-radius:0;color:#fff6dc;background:radial-gradient(ellipse at 70% 85%,#e2a1b768,transparent 42%),linear-gradient(165deg,#0c1536,#32356a 58%,#ae87b5);overflow:hidden}
+#memories:before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff8cf 1px,transparent 1.5px) 0 0/119px 157px,radial-gradient(circle,#fff9 .7px,transparent 1.2px) 17px 11px/73px 83px,radial-gradient(circle,#fff7 .6px,transparent 1px) 21px 0/43px 67px;transform:rotate(-14deg) scale(1.5)}
+.sky-top{display:flex;align-items:center;gap:10px;padding:22px 5vw 0;position:relative}
+.sky-top strong{font:clamp(23px,4vw,38px) CalendarHand,cursive;margin-right:auto}
+#memories .sky-top button{background:#ffffff18;border:1px solid #fff6;color:#fff4cf;box-shadow:none;padding:8px 14px}
+#sky-message{position:relative;margin:8px 5vw;font:17px CalendarHand,cursive}
+#memory-field{position:absolute;inset:110px 4% 15%;overflow:auto;overscroll-behavior:contain}
+#memory-field .memory-star{position:absolute;width:62px;height:62px;padding:5px;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;animation:starglow 3s ease-in-out infinite alternate}
+.memory-star svg{width:100%;transition:scale .22s}.memory-star:hover svg{scale:1.2}
+@keyframes starglow{from{filter:drop-shadow(0 0 5px #ffcf7399)}to{filter:drop-shadow(0 0 16px #ffde89)}}
+.ridge{position:absolute;bottom:0;left:0;width:100%;height:15%;pointer-events:none}
+#memory-card{width:min(420px,92vw);max-height:88svh;padding:36px 19px 20px;background:#fffbf1;color:#594862;border:0;border-radius:12px;text-align:center}
+#memory-card::backdrop{background:#12183288;backdrop-filter:blur(6px)}
+#star-close{position:absolute;right:3px;top:0;background:none;box-shadow:none;border:none;padding:3px 10px}
+#star-photo{width:100%;max-height:44svh;object-fit:contain}
+#star-story{font:22px/1.55 CalendarHand,system-ui;white-space:pre-wrap;overflow-wrap:anywhere}
+#star-edit{border:0;margin:0;padding:8px}#star-edit input,#star-edit textarea{display:block;width:100%;margin:10px 0}#star-edit textarea{height:105px;padding:12px;border-radius:10px;border:1px solid #cebfd5;font:16px system-ui}
+#memory-card [hidden],#memories [hidden]{display:none}
 </style>
 <!-- 农历节日日期参考：https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf；节日标记不代表放假或调休。 -->
 <!-- Embedded font: ZCOOL KuaiLe, SIL Open Font License 1.1
@@ -876,6 +896,18 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <nav class="controls" aria-label="翻页"><button id="prev" type="button">上一天</button><span class="progress" id="progress" aria-live="polite" aria-atomic="true">第 1 / 384 天</span><button id="next" type="button">下一天</button></nav>
 <p class="hint">使用键盘左右方向键翻页 · 手机可左右滑动</p>
 </main>
+<dialog id="memories" aria-label="看星星">
+<div class="sky-top"><strong>我们的星空</strong><button id="star-add" hidden>＋ 添加星星</button><button id="sky-close" aria-label="退出星空">×</button></div>
+<p id="sky-message" role="status"></p><div id="memory-field"></div>
+<svg class="ridge" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#584f86" d="M0 37L112 15L245 70L316 47L525 99L757 31L835 60L1040 20L1200 65V140H0Z"/><path fill="#27284d" d="M0 53Q260 117 460 80T850 89L1200 40V140H0Z"/><path fill="#171933" d="M0 80Q330 151 576 98T1200 96V140H0Z"/></svg>
+</dialog>
+<dialog id="memory-card" aria-label="星星里的回忆">
+<button id="star-close" aria-label="合上回忆">×</button>
+<img id="star-photo" alt="回忆照片" hidden><p id="star-story"></p>
+<button id="star-change" hidden>编辑这颗星</button>
+<form id="star-form"><fieldset id="star-edit"><label>选一张照片<input id="star-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<textarea id="star-text" aria-label="回忆" placeholder="那一天，我们……" maxlength="5000" required></textarea>
+<button id="star-save">保存</button></fieldset><div id="star-error" role="status"></div></form></dialog>
 <dialog id="playroom" aria-label="逗猫">
 <div id="play-guide">移动鼠标或手指带小猫跑，点羽毛收获蹭蹭</div>
 <button id="finish-play">结束逗猫</button>
@@ -911,7 +943,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div id="pull-cord" aria-hidden="false">
 <div id="cat-menu" inert>
 <button type="button" id="play-cat"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M6 40L22 17Q28 3 37 11" fill="none" stroke="#925b4c" stroke-width="3" stroke-linecap="round"/><path d="M36 11Q18 19 26 35Q38 33 36 11" fill="#eb799a"/><path d="M36 11Q48 21 39 31Q33 24 36 11" fill="#77bfb4"/><circle cx="36" cy="12" r="5" fill="#f7bd49"/></svg>逗猫</button>
-<button type="button" id="open-tickets"><svg viewBox="0 0 46 46" aria-hidden="true"><g transform="rotate(-17 23 23)"><path d="M4 10H42V19Q35 23 42 27V36H4V27Q11 23 4 19Z" fill="#ffe5ac" stroke="#ae7652" stroke-width="2"/><path d="M31 12V34" stroke="#ae7652" stroke-dasharray="3 2"/><path d="M19 30Q5 19 14 17Q17 16 19 20Q24 13 27 20Q28 23 19 30" fill="#e57977"/></g></svg>兑换券</button>
+<button type="button" id="open-sky"><svg viewBox="0 0 46 46" aria-hidden="true"><path d="M30 6A18 18 0 1 0 41 29Q14 35 30 6" fill="#ffe39c" stroke="#987290" stroke-width="2"/><path d="M36 6L39 14L46 16L39 19L36 27L33 19L26 16L33 14Z" fill="#fff8d5"/></svg>看星星</button><button type="button" id="open-tickets"><svg viewBox="0 0 46 46" aria-hidden="true"><g transform="rotate(-17 23 23)"><path d="M4 10H42V19Q35 23 42 27V36H4V27Q11 23 4 19Z" fill="#ffe5ac" stroke="#ae7652" stroke-width="2"/><path d="M31 12V34" stroke="#ae7652" stroke-dasharray="3 2"/><path d="M19 30Q5 19 14 17Q17 16 19 20Q24 13 27 20Q28 23 19 30" fill="#e57977"/></g></svg>兑换券</button>
 </div><i id="pull-bell" aria-hidden="true"></i></div>
 <div class="companion-widget" id="companion-widget"><div class="companion-bubble" id="companion-bubble" role="status" hidden><span id="companion-words"></span><button class="bubble-close" id="bubble-close" type="button" aria-label="关闭小伙伴消息">×</button></div><button class="buddy" id="buddy" type="button" aria-label="摸摸小伙伴"><svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="111" rx="36" ry="5" fill="#c9abd8" opacity=".3"/><path d="M91 95Q119 97 109 75" fill="none" stroke="#d7b08d" stroke-width="10" stroke-linecap="round"/><path d="M33 72Q23 97 34 108Q45 115 52 106Q61 111 69 106Q83 115 91 105Q98 89 86 71" fill="#ffe8c3" stroke="#bc947d" stroke-width="2.5"/><path d="M25 44 24 12Q25 6 47 29Q60 24 74 29Q95 6 98 13L96 47Q105 78 62 81Q15 80 25 44Z" fill="#fff0d6" stroke="#bc947d" stroke-width="2.5" stroke-linejoin="round"/><path d="m54 29 2 9m9-9-2 9" stroke="#dfb68e" stroke-width="4" stroke-linecap="round"/><g class="eye" fill="#765d65"><circle cx="44" cy="52" r="3.7"/><circle cx="78" cy="52" r="3.7"/></g><ellipse cx="33" cy="63" rx="8" ry="4" fill="#f2bdc8"/><ellipse cx="88" cy="63" rx="8" ry="4" fill="#f2bdc8"/><path d="m57 59 4 4 4-4" fill="#c58c96" stroke="#c58c96" stroke-linejoin="round"/><path d="M61 63q-5 8-10 2m10-2q5 8 10 2M20 56l13 3m-12 9 12-3m57-6 13-3m-13 9 12 3" stroke="#a57e7f" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="61" cy="91" rx="16" ry="12" fill="#fff7e9"/><g class="cat-arm arm-left"><path d="M37 81Q17 83 26 94Q34 101 45 89" fill="#ffe8c3" stroke="#bc947d" stroke-width="2.5"/><ellipse cx="29" cy="90" rx="4" ry="3" fill="#edb2bd"/></g><g class="cat-arm arm-right"><path d="M84 81Q104 83 95 94Q87 101 76 89" fill="#ffe8c3" stroke="#bc947d" stroke-width="2.5"/><ellipse cx="92" cy="90" rx="4" ry="3" fill="#edb2bd"/></g></svg><span class="buddy-emoji" id="buddy-emoji" aria-hidden="true">🥰</span></button><button class="hug-button" id="hug-button" type="button">抱抱我</button></div>
 <button type="button" class="admin-entry" id="admin-open" aria-label="打开 Admin 管理">Admin 管理 ✎</button>
@@ -1019,7 +1051,7 @@ function show(index){
 }
 prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));
 jump.addEventListener('change',()=>{const index=pages.findIndex(p=>p.dataset.date===jump.value);if(index>=0)show(index);else jump.value=pages[current].dataset.date;});
-document.addEventListener('keydown',event=>{if(document.querySelector('#playroom[open],#whisper[open],#ticket-book[open],#ticket-confirm[open]')||document.getElementById('festival-film').open||document.getElementById('admin-dialog')?.open||document.getElementById('hug-stage')?.open)return;if(event.target.closest('input,textarea,select')||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='ArrowLeft'){event.preventDefault();show(current-1);}if(event.key==='ArrowRight'){event.preventDefault();show(current+1);}});
+document.addEventListener('keydown',event=>{if(document.querySelector('#memories[open],#memory-card[open],#playroom[open],#whisper[open],#ticket-book[open],#ticket-confirm[open]')||document.getElementById('festival-film').open||document.getElementById('admin-dialog')?.open||document.getElementById('hug-stage')?.open)return;if(event.target.closest('input,textarea,select')||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='ArrowLeft'){event.preventDefault();show(current-1);}if(event.key==='ArrowRight'){event.preventDefault();show(current+1);}});
 let touch=null;const calendar=document.getElementById('calendar');calendar.addEventListener('touchstart',e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});calendar.addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1));touch=null;},{passive:true});calendar.addEventListener('touchcancel',()=>touch=null,{passive:true});
 
 const festivalFilms = {"元旦": ["firework", "🎉", "✦"], "除夕": ["lantern", "🏮", "✨"], "春节": ["lantern", "🏮", "🧧"], "情人节": ["bloom", "💌", "♥"], "元宵节": ["lantern", "🏮", "🌕"], "妇女节": ["bloom", "🌷", "❀"], "植树节": ["bloom", "🌳", "🍃"], "清明": ["sail", "🪁", "🍃"], "劳动节": ["bloom", "🌼", "✦"], "青年节": ["sail", "🌈", "☁️"], "母亲节": ["bloom", "💐", "🌸"], "儿童节": ["lantern", "🎈", "⭐"], "端午节": ["boat", "🐉", "💧"], "父亲节": ["sail", "⛵", "🌊"], "教师节": ["bloom", "📖", "✏️"], "中秋节": ["moon", "🌕", "☁️"], "国庆节": ["firework", "🎆", "✦"], "万圣夜": ["sail", "🎃", "🦇"], "平安夜": ["snow", "🍎", "❄"], "圣诞节": ["snow", "🎄", "❄"], "跨年夜": ["firework", "🎇", "✧"]};
@@ -1565,7 +1597,7 @@ $('export-html').onclick=async()=>{
  copy.querySelector('#auth-form').hidden=false;copy.querySelector('#editor-form').hidden=true;
  setCalendarYear(copy,pages[0].dataset.date);
  copy.querySelector('#jump').setAttribute('value','2026-12-13');copy.querySelector('#progress').textContent='第 1 / 384 天';
- copy.querySelector('#leaping-cat')?.remove();copy.querySelector('#buddy').style.opacity='';copy.querySelector('#pull-cord').classList.remove('down');copy.querySelector('#cat-menu').setAttribute('inert','');copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
+ copy.querySelector('#memory-field').replaceChildren();copy.querySelector('#star-photo').removeAttribute('src');copy.querySelector('#star-story').textContent='';copy.querySelector('#leaping-cat')?.remove();copy.querySelector('#buddy').style.opacity='';copy.querySelector('#pull-cord').classList.remove('down');copy.querySelector('#cat-menu').setAttribute('inert','');copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
  copy.querySelector('title').textContent='2027 · 日历';
  const blob=new Blob(['<!DOCTYPE html>\n'+copy.outerHTML],{type:'text/html;charset=utf-8'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='2027日历-可分享.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -1584,7 +1616,7 @@ async function collectLocalBackup(){
  });
  const tickets={};
  for(const [id] of ticketList)tickets[id]=await ticketRead(id);
- return {days,comfort:await getComfort(),tickets};
+ return {days,comfort:await getComfort(),tickets,stars:await get('settings','memories')||[]};
 }
 const exportJson=$('export-notes');
 exportJson.textContent='导出 JSON';
@@ -1602,6 +1634,7 @@ exportJson.onclick=async()=>{
 $('import-notes').onclick=()=>$('import-file').click();
 $('import-file').onchange=async()=>{const f=$('import-file').files[0];if(!f)return;try{if(f.size>100*1024*1024)throw Error();const data=JSON.parse(await f.text());if(data.calendar!==2027||!data.days||typeof data.days!=='object')throw Error();const allowed=new Set(pages.map(p=>p.dataset.date));for(const [key,v] of Object.entries(data.days)){if(!allowed.has(key)||!v||typeof v.text!=='string'||v.text.length>10000||(v.image!==null&&typeof v.image!=='undefined'&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v.image)||v.image.length>14000000)))throw Error();}if(data.comfort!==undefined&&(!Array.isArray(data.comfort)||data.comfort.some(x=>typeof x!=='string')||data.comfort.join('\n').length>20000))throw Error();if(!confirm('导入会覆盖备份中对应日期的现有内容，是否继续？'))return;await ready;await new Promise((resolve,reject)=>{const tx=db.transaction(['days','settings'],'readwrite');if(data.comfort!==undefined)tx.objectStore('settings').put(data.comfort,'comfort');for(const [key,v] of Object.entries(data.days))tx.objectStore('days').put(v,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});await editor();await window.renderDay();msg('备份已导入。');}catch{msg('导入失败，请选择有效的日历备份文件。');}finally{$('import-file').value='';}};
 
+let loadSky,storeSky;
 let ticketOwnerRead=null,ticketOwnerWrite=null;
 if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.startsWith('/CAL67/')) {
  const project = 'https://api.github.com/repos/kunkun-ops/CAL67';
@@ -1625,6 +1658,16 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
    if(!response.ok)throw Error(({401:'令牌无效或已过期。',403:'请检查令牌是否允许对 CAL67 的 Contents 读写。',409:'内容已有更新，请关闭后重新打开编辑器。',422:'提交未成功，请检查 main 分支权限并重新打开编辑器。'})[response.status]||'GitHub 请求失败，请重试。');
    return response.json();
  }
+ loadSky=async()=>{
+   if(unlocked){
+     const info=await readForEdit('stars.json');
+     revision['stars.json']=info.sha;
+     return info.sha?info.value:[];
+   }
+   const value=await publicData('stars.json');
+   return Array.isArray(value)?value:[];
+ };
+ storeSky=updated=>commit('stars.json',updated);
  ticketOwnerRead=async file=>{
    const data=await api(project+'/contents/'+file+'?ref=main',{},true);
    return data?JSON.parse(atob(data.content)):null;
@@ -1666,7 +1709,7 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
    const tree=await api(project+'/git/trees/main?recursive=1');
    if(tree.truncated)throw Error('仓库文件列表不完整，请稍后重试。');
    const days={...embedded.days},tickets=Object.fromEntries(ticketList.map(([id])=>[id,null]));
-   let comfort=embedded.comfort||[];
+   let comfort=embedded.comfort||[],stars=[];
    for(const item of tree.tree){
      const [folder,file]=item.path.split('/');
      if(item.type!=='blob'||!file||item.path!==folder+'/'+file||!file.endsWith('.json'))continue;
@@ -1674,12 +1717,13 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
      const isDay=folder==='calendar-content'&&pages.some(page=>page.dataset.date===id);
      const isComfort=folder==='calendar-content'&&id==='comfort';
      const isTicket=folder==='calendar-tickets'&&Object.hasOwn(tickets,id);
-     if(!isDay&&!isComfort&&!isTicket)continue;
+     const isSky=folder==='calendar-content'&&id==='stars';
+     if(!isDay&&!isComfort&&!isTicket&&!isSky)continue;
      const blob=await api(project+'/git/blobs/'+item.sha);
      const value=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(blob.content),c=>c.charCodeAt(0))));
-     if(isDay)days[id]=value;else if(isComfort)comfort=value;else tickets[id]=value;
+     if(isSky)stars=value;else if(isDay)days[id]=value;else if(isComfort)comfort=value;else tickets[id]=value;
    }
-   return {days,comfort,tickets};
+   return {days,comfort,tickets,stars};
  };
  $('editor-form').querySelector('.admin-tools').hidden=true;
  $('editor-form').querySelector('.admin-tools').style.display='none';
@@ -1839,6 +1883,101 @@ feather.onclick=cuddle;
 shaft.onclick=highlight.onclick=cord.onclick=cuddle;
 $('finish-play').onclick=()=>room.close();
 room.addEventListener('close',()=>{cancelAnimationFrame(playFrame);kitten.classList.remove('cuddle')});
+const nightSky=$('memories'), memoryCard=$('memory-card'), field=$('memory-field');
+let memories=[],selectedStar=null,starSaving=false;
+function placeStars(){
+ field.replaceChildren();
+ const cols=Math.max(3,Math.floor(field.clientWidth/110));
+ const rows=Math.max(3,Math.floor(field.clientHeight/112));
+ const count=cols*rows;
+ const cells=Array.from({length:count},(_,i)=>i);
+ for(let i=count-1;i>0;i--){
+   const j=Math.floor((Math.sin(i*45)+1)*.499*i);
+   [cells[i],cells[j]]=[cells[j],cells[i]];
+ }
+ memories.forEach((memory,i)=>{
+   const cell=cells[i%count],row=Math.floor(cell/cols);
+   const star=document.createElement('button');
+   star.type='button';star.className='memory-star';
+   star.style.left=((cell%cols+.5+.15*Math.sin(i*42))/cols*100)+'%';
+   star.style.top=((row+.5+.17*Math.cos(i*13))/rows+Math.floor(i/count))*100+'%';
+   star.style.animationDelay=-i*.61+'s';
+   star.setAttribute('aria-label','回忆 '+(i+1)+' '+memory.text.slice(0,24));
+   star.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6Q35 5 42 22L58 25Q62 27 48 41L50 56Q49 60 32 50L15 57Q11 56 16 40L4 27Q3 24 23 22Z" fill="#ffdc79" stroke="#fff2bf" stroke-width="3" stroke-linejoin="round"/><path d="M22 28L28 26L32 18" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+   star.onclick=()=>showMemory(memory);
+   field.append(star);
+ });
+}
+function showMemory(memory){
+ selectedStar=memory;
+ $('star-photo').hidden=!memory;
+ if(memory)$('star-photo').src=memory.image;
+ else $('star-photo').removeAttribute('src');
+ $('star-story').textContent=memory?.text||'';
+ $('star-story').hidden=!memory;
+ $('star-edit').hidden=!!memory;
+ $('star-form').reset();
+ $('star-error').textContent='';
+ $('star-change').hidden=!memory||!unlocked;
+ $('star-save').textContent=ticketSite?'保存并发布':'保存到本机';
+ memoryCard.showModal();
+}
+$('star-change').onclick=()=>{
+ $('star-text').value=selectedStar.text;
+ $('star-story').hidden=true;$('star-edit').hidden=false;$('star-change').hidden=true;
+};
+$('star-add').onclick=()=>{if(unlocked)showMemory(null)};
+$('star-close').onclick=()=>memoryCard.close();
+$('sky-close').onclick=()=>nightSky.close();
+$('star-file').onchange=async()=>{
+ const file=$('star-file').files[0];
+ if(!file)return;
+ $('star-save').disabled=true;
+ const src=URL.createObjectURL(file);
+ try{
+   const photo=new Image();photo.src=src;await photo.decode();
+   if(file!==$('star-file').files[0])return;
+   const scale=Math.min(1,1400/Math.max(photo.width,photo.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(photo.width*scale));canvas.height=Math.max(1,Math.round(photo.height*scale));
+   canvas.getContext('2d').drawImage(photo,0,0,canvas.width,canvas.height);
+   $('star-photo').src=canvas.toDataURL('image/jpeg',.85);
+   $('star-photo').hidden=false;$('star-error').textContent='';
+ }catch{$('star-error').textContent='照片打不开，请重新选择。'}
+ finally{URL.revokeObjectURL(src);$('star-save').disabled=false}
+};
+memoryCard.oncancel=e=>{if(starSaving)e.preventDefault()};
+$('star-form').onsubmit=async e=>{
+ e.preventDefault();
+ if(!unlocked||starSaving)return;
+ const text=$('star-text').value.trim();
+ if(!text||$('star-photo').hidden){$('star-error').textContent='选一张照片，再写几句话吧。';return}
+ if($('star-save').disabled)return;
+ const entry={id:selectedStar?.id||crypto.randomUUID(),text,image:$('star-photo').src};
+ const updated=selectedStar?memories.map(m=>m===selectedStar?entry:m):[...memories,entry];
+ starSaving=true;$('star-close').disabled=true;$('star-edit').disabled=true;
+ $('star-error').textContent='正在保存……';
+ try{
+   if(ticketSite)await storeSky(updated);
+   else await put('settings','memories',updated);
+   memories=updated;memoryCard.close();placeStars();
+   $('sky-message').textContent=ticketSite?'已提交，发布完成后刷新就能看到。':'已保存到本机。';
+   if(!selectedStar)field.lastElementChild.scrollIntoView({block:'nearest'});
+ }catch(error){$('star-error').textContent=error.message}
+ finally{starSaving=false;$('star-close').disabled=false;$('star-edit').disabled=false}
+};
+$('open-sky').onclick=async()=>{
+ menu(false);taps=0;field.replaceChildren();$('star-add').hidden=true;
+ nightSky.showModal();$('sky-message').textContent='正在寻找星星……';
+ try{
+   memories=ticketSite?await loadSky():await get('settings','memories')||[];
+   if(!nightSky.open)return;
+   placeStars();$('star-add').hidden=!unlocked;
+   $('sky-message').textContent=memories.length?'点亮一颗星，看看那一天。':unlocked?'把第一段回忆挂上夜空吧。':'第一颗星还在路上。';
+ }catch{$('sky-message').textContent='星空暂时打不开，请稍后重试。'}
+};
+window.addEventListener('resize',()=>{if(nightSky.open)placeStars()});
+
 const whisper=$('whisper');
 $('secret-cat').replaceChildren($('buddy').querySelector('svg').cloneNode(true));
 let taps=0,lastTap=-Infinity;
@@ -1849,7 +1988,7 @@ function menu(open,bite=false){
  const start=pullCord.getBoundingClientRect().bottom;
  const home=buddyButton.getBoundingClientRect();
  const end=parseFloat(getComputedStyle(pullCord).top)+pullCord.offsetHeight;
- const baseline=open?end:end-226;
+ const baseline=open?end:end-321;
  menuOpen=open;
  leap?.remove();leap=null;
  cordMotion?.cancel();
