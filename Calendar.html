@@ -318,6 +318,25 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 #star-story{font:22px/1.55 CalendarHand,system-ui;white-space:pre-wrap;overflow-wrap:anywhere}
 #star-edit{border:0;margin:0;padding:8px}#star-edit input,#star-edit textarea{display:block;width:100%;margin:10px 0}#star-edit textarea{height:105px;padding:12px;border-radius:10px;border:1px solid #cebfd5;font:16px system-ui}
 #memory-card [hidden],#memories [hidden]{display:none}
+
+#sizes{display:flex;gap:8px;margin:0 0 14px;padding:0;border:0}
+#sizes legend{margin:0 auto 6px}
+#sizes label{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #ddd2eb;border-radius:14px;height:44px;cursor:pointer}
+#sizes label:has(:checked){background:#4a4078;color:#fff5df}
+#sizes label:focus-within{outline:2px solid #b290e4}
+#sizes span{color:#e8b348}
+#star-edit #sizes input{position:absolute;opacity:0;width:1px}
+#memory-field .memory-star{display:grid;place-items:center;padding:0;--diameter:39px}
+#memory-field [data-size=small]{--diameter:24px}
+#memory-field [data-size=large]{--diameter:58px}
+#memory-field .memory-star svg{width:var(--diameter);height:var(--diameter);overflow:visible;animation:starDrift calc(var(--period) * 2) ease-in-out var(--phase) infinite}
+.memory-star:before{content:"";position:absolute;inset:-15%;background:radial-gradient(circle,#fff0a553,transparent 67%);pointer-events:none}
+@keyframes starDrift{0%,100%{transform:translate(-2px,3px) rotate(-9deg)}50%{transform:translate(3px,-5px) rotate(12deg)}}
+#meteors{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#meteors i{position:absolute;width:clamp(95px,15vw,260px);height:2px;transform-origin:left;background:linear-gradient(90deg,#fff,#bae1ff88 24%,transparent);border-radius:100%;filter:drop-shadow(0 0 4px #c4dfff);animation:shoot 1.6s ease-out both}
+#meteors i:before{content:"";position:absolute;left:-2px;top:-1px;background:white;border-radius:50%;width:4px;height:4px;box-shadow:0 0 10px 2px #bcdcff}
+@keyframes shoot{0%{opacity:0;transform:rotate(-28deg) scaleX(.1)}20%{opacity:1}70%{opacity:.85}100%{opacity:0;transform:translate(-48vw,25.5vw) rotate(-28deg)}}
+@media(prefers-reduced-motion:reduce){#memory-field .memory-star svg{animation:none}#meteors{display:none}}
 </style>
 <!-- 农历节日日期参考：https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf；节日标记不代表放假或调休。 -->
 <!-- Embedded font: ZCOOL KuaiLe, SIL Open Font License 1.1
@@ -906,7 +925,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p class="hint">使用键盘左右方向键翻页 · 手机可左右滑动</p>
 </main>
 <dialog id="memories" aria-label="看星星">
-<div id="sky-dust" aria-hidden="true"></div><div class="sky-top"><strong>我们的星空</strong><button id="star-add" hidden>＋ 添加星星</button><button id="sky-close" aria-label="退出星空">×</button></div>
+<div id="meteors" aria-hidden="true"></div><div id="sky-dust" aria-hidden="true"></div><div class="sky-top"><strong>我们的星空</strong><button id="star-add" hidden>＋ 添加星星</button><button id="sky-close" aria-label="退出星空">×</button></div>
 <p id="sky-message" role="status"></p><div id="memory-field"></div>
 <svg class="ridge" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#584f86" d="M0 37L112 15L245 70L316 47L525 99L757 31L835 60L1040 20L1200 65V140H0Z"/><path fill="#27284d" d="M0 53Q260 117 460 80T850 89L1200 40V140H0Z"/><path fill="#171933" d="M0 80Q330 151 576 98T1200 96V140H0Z"/></svg>
 </dialog>
@@ -914,7 +933,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button id="star-close" aria-label="合上回忆">×</button>
 <img id="star-photo" alt="回忆照片" hidden><p id="star-story"></p>
 <button id="star-change" hidden>编辑这颗星</button>
-<form id="star-form"><fieldset id="star-edit"><label>选一张照片<input id="star-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<form id="star-form"><fieldset id="star-edit"><fieldset id="sizes"><legend>星星大小</legend><label><input type="radio" name="size" value="small" ><span style="font-size:16px">✦</span>小</label><label><input type="radio" name="size" value="medium" checked><span style="font-size:22px">✦</span>中</label><label><input type="radio" name="size" value="large" ><span style="font-size:29px">✦</span>大</label></fieldset><label>选一张照片<input id="star-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <textarea id="star-text" aria-label="回忆" placeholder="那一天，我们……" maxlength="5000" required></textarea>
 <button id="star-save">保存</button></fieldset><div id="star-error" role="status"></div></form></dialog>
 <dialog id="playroom" aria-label="逗猫">
@@ -1898,6 +1917,23 @@ function setTwinkle(element,seconds){
  element.style.setProperty('--period',seconds+'s');
  element.style.setProperty('--phase',-Math.random()*seconds+'s');
 }
+function memorySize(memory){
+ return ['small','large'].includes(memory?.size)?memory.size:'medium';
+}
+let meteorTimer;
+function meteor(){
+ if(!nightSky.open||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const trail=document.createElement('i');
+ trail.style.left=(44+Math.random()*60)+'%';
+ trail.style.top=(Math.random()*36)+'%';
+ trail.onanimationend=()=>trail.remove();
+ $('meteors').append(trail);
+ meteorTimer=setTimeout(meteor,3500+Math.random()*6000);
+}
+nightSky.addEventListener('close',()=>{
+ clearTimeout(meteorTimer);
+ $('meteors').replaceChildren();
+});
 function fillSky(){
  const dust=$('sky-dust');
  if(dust.childElementCount)return;
@@ -1926,12 +1962,12 @@ function placeStars(){
  memories.forEach((memory,i)=>{
    const cell=cells[i%count],row=Math.floor(cell/cols);
    const star=document.createElement('button');
-   star.type='button';star.className='memory-star';
+   star.type='button';star.className='memory-star';star.dataset.size=memorySize(memory);
    star.style.left=((cell%cols+.5+.15*Math.sin(i*42))/cols*100)+'%';
    star.style.top=((row+.5+.17*Math.cos(i*13))/rows+Math.floor(i/count))*100+'%';
    setTwinkle(star,2.4+Math.random()*1.8);
    star.setAttribute('aria-label','回忆 '+(i+1)+' '+memory.text.slice(0,24));
-   star.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6Q35 5 42 22L58 25Q62 27 48 41L50 56Q49 60 32 50L15 57Q11 56 16 40L4 27Q3 24 23 22Z" fill="#ffdc79" stroke="#fff2bf" stroke-width="3" stroke-linejoin="round"/><path d="M22 28L28 26L32 18" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+   star.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffd98a" d="M32 1Q35 28 62 32Q35 35 32 63Q29 36 2 32Q29 28 32 1"/><path fill="#fff4c7" d="M13 13Q32 27 51 13Q37 32 51 51Q32 37 13 51Q27 32 13 13"/><circle cx="32" cy="32" r="6" fill="white"/></svg>';
    star.onclick=()=>showMemory(memory);
    field.append(star);
  });
@@ -1945,6 +1981,7 @@ function showMemory(memory){
  $('star-story').hidden=!memory;
  $('star-edit').hidden=!!memory;
  $('star-form').reset();
+ $('star-form').elements.namedItem('size').value=memorySize(memory);
  $('star-error').textContent='';
  $('star-change').hidden=!memory||!unlocked;
  $('star-save').textContent=ticketSite?'保存并发布':'保存到本机';
@@ -1981,7 +2018,7 @@ $('star-form').onsubmit=async e=>{
  const text=$('star-text').value.trim();
  if(!text||$('star-photo').hidden){$('star-error').textContent='选一张照片，再写几句话吧。';return}
  if($('star-save').disabled)return;
- const entry={id:selectedStar?.id||crypto.randomUUID(),text,image:$('star-photo').src};
+ const entry={id:selectedStar?.id||crypto.randomUUID(),size:$('star-form').elements.namedItem('size').value,text,image:$('star-photo').src};
  const updated=selectedStar?memories.map(m=>m===selectedStar?entry:m):[...memories,entry];
  starSaving=true;$('star-close').disabled=true;$('star-edit').disabled=true;
  $('star-error').textContent='正在保存……';
@@ -1996,7 +2033,7 @@ $('star-form').onsubmit=async e=>{
 };
 $('open-sky').onclick=async()=>{
  menu(false);taps=0;field.replaceChildren();$('star-add').hidden=true;
- nightSky.showModal();fillSky();$('sky-message').textContent='正在寻找星星……';
+ nightSky.showModal();fillSky();meteorTimer=setTimeout(meteor,850);$('sky-message').textContent='正在寻找星星……';
  try{
    memories=ticketSite?await loadSky():await get('settings','memories')||[];
    if(!nightSky.open)return;
