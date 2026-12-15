@@ -236,10 +236,13 @@ body[data-feast] .top,body[data-feast] nav,body[data-feast] .hint{color:#423651;
 body[data-feast] .paper{box-shadow:0 2px 0 #fff,0 6px 0 #e8dfd6,0 12px 20px #342f4926,0 27px 55px #25344730}
 body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tint),transparent 52%),linear-gradient(165deg,#fffdf8 55%,var(--tint))}
 @media(max-width:760px){body[data-feast]:has(.keepsake){background-attachment:scroll}}
-#cat-wand{position:fixed;inset:0;z-index:100;pointer-events:none;overflow:hidden}
-#cat-wand[hidden]{display:none}
-#cat-wand button{position:absolute;top:0;left:0;width:80px;height:80px;padding:0;border:none;background:none;box-shadow:none;pointer-events:auto;touch-action:manipulation;cursor:crosshair;filter:drop-shadow(0 4px 4px #60334033)}
-#cat-wand button svg{display:block;width:100%;height:100%;pointer-events:none}
+#buddy{touch-action:manipulation}
+#whisper{width:min(355px,90vw);padding:22px 26px 26px;text-align:center;border:3px solid white;border-radius:30px;background:linear-gradient(#fffbeb,#fff1f4);color:#704958;box-shadow:0 12px 46px #59314435}
+#whisper::backdrop{background:#4f385346;backdrop-filter:blur(4px)}
+#secret-cat svg{width:95px;transform:rotate(-9deg)}
+#secret-line{font:23px/1.5 CalendarHand,cursive;margin:8px 0 18px;white-space:pre-line}
+#quiet-close{position:absolute;right:12px;top:10px;background:transparent;border:0;box-shadow:none;font-size:24px}
+#secret-reply{background:#ffdae3;color:#85445e;border:2px solid #eeb0c6;border-radius:30px;padding:9px 22px;font:20px CalendarHand,cursive}
 </style>
 <!-- 农历节日日期参考：https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf；节日标记不代表放假或调休。 -->
 <!-- Embedded font: ZCOOL KuaiLe, SIL Open Font License 1.1
@@ -827,6 +830,12 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <nav class="controls" aria-label="翻页"><button id="prev" type="button">上一天</button><span class="progress" id="progress" aria-live="polite" aria-atomic="true">第 1 / 384 天</span><button id="next" type="button">下一天</button></nav>
 <p class="hint">使用键盘左右方向键翻页 · 手机可左右滑动</p>
 </main>
+<dialog id="whisper" aria-labelledby="secret-line">
+<button id="quiet-close" aria-label="关闭">×</button>
+<div id="secret-cat" aria-hidden="true"></div>
+<p id="secret-line" aria-live="polite"></p>
+<button id="secret-reply"></button>
+</dialog>
 
 
 <dialog id="festival-film" aria-label="节日动画"><div class="film-screen" aria-hidden="true"></div></dialog>
@@ -889,11 +898,18 @@ function setCalendarYear(root, date) {
  Array.from(brand.children).forEach((digit,i)=>digit.textContent=year[i]);
 }
 let authorPreview = false;
+let peekDate='';
+function tomorrowIndex(){
+ const date=new Date();
+ date.setDate(date.getDate()+1);
+ return pages.findIndex(page=>page.dataset.date===localDateKey(date));
+}
 function localDateKey(now = new Date()) {
  return [now.getFullYear(),String(now.getMonth()+1).padStart(2,'0'),String(now.getDate()).padStart(2,'0')].join('-');
 }
 function lastAvailableDay(){
  if(authorPreview)return pages.length-1;
+ if(peekDate && pages[tomorrowIndex()]?.dataset.date===peekDate)return tomorrowIndex();
  const today=localDateKey();
  const firstLocked=pages.findIndex(page=>page.dataset.date>today);
  return firstLocked<0?pages.length-1:firstLocked-1;
@@ -907,7 +923,7 @@ function refreshLocks(){
  prev.disabled=last<0||current===0;
  next.disabled=current>=last;
  const locked=!authorPreview&&current>=last&&last<pages.length-1;
- next.textContent=locked?'明日解锁':'下一天';
+ next.textContent=locked&&peekDate?'嘘，只看一页':locked?'明日解锁':'下一天';
  next.title=locked?'下一页将在当地零点开放':'';
  if(last<0)progress.textContent='尚未开启';
  else if(current>last)show(last);
@@ -918,6 +934,7 @@ function show(index){
    refreshLocks();
    return;
  }
+ if(pages[index].dataset.date!==peekDate)peekDate='';
  pages[current].hidden=true;pages[current].classList.remove('animate');current=index;
  pages[current].hidden=false;pages[current].classList.add('animate');
  setCalendarYear(document,pages[current].dataset.date);
@@ -929,7 +946,7 @@ function show(index){
 }
 prev.addEventListener('click',()=>show(current-1));next.addEventListener('click',()=>show(current+1));
 jump.addEventListener('change',()=>{const index=pages.findIndex(p=>p.dataset.date===jump.value);if(index>=0)show(index);else jump.value=pages[current].dataset.date;});
-document.addEventListener('keydown',event=>{if(document.querySelector('#ticket-book[open],#ticket-confirm[open]')||document.getElementById('festival-film').open||document.getElementById('admin-dialog')?.open||document.getElementById('hug-stage')?.open)return;if(event.target.closest('input,textarea,select')||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='ArrowLeft'){event.preventDefault();show(current-1);}if(event.key==='ArrowRight'){event.preventDefault();show(current+1);}});
+document.addEventListener('keydown',event=>{if(document.querySelector('#whisper[open],#ticket-book[open],#ticket-confirm[open]')||document.getElementById('festival-film').open||document.getElementById('admin-dialog')?.open||document.getElementById('hug-stage')?.open)return;if(event.target.closest('input,textarea,select')||event.altKey||event.ctrlKey||event.metaKey)return;if(event.key==='ArrowLeft'){event.preventDefault();show(current-1);}if(event.key==='ArrowRight'){event.preventDefault();show(current+1);}});
 let touch=null;const calendar=document.getElementById('calendar');calendar.addEventListener('touchstart',e=>{if(e.touches.length===1)touch={x:e.touches[0].clientX,y:e.touches[0].clientY};},{passive:true});calendar.addEventListener('touchend',e=>{if(!touch)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)show(current+(dx<0?1:-1));touch=null;},{passive:true});calendar.addEventListener('touchcancel',()=>touch=null,{passive:true});
 
 const festivalFilms = {"元旦": ["firework", "🎉", "✦"], "除夕": ["lantern", "🏮", "✨"], "春节": ["lantern", "🏮", "🧧"], "情人节": ["bloom", "💌", "♥"], "元宵节": ["lantern", "🏮", "🌕"], "妇女节": ["bloom", "🌷", "❀"], "植树节": ["bloom", "🌳", "🍃"], "清明": ["sail", "🪁", "🍃"], "劳动节": ["bloom", "🌼", "✦"], "青年节": ["sail", "🌈", "☁️"], "母亲节": ["bloom", "💐", "🌸"], "儿童节": ["lantern", "🎈", "⭐"], "端午节": ["boat", "🐉", "💧"], "父亲节": ["sail", "⛵", "🌊"], "教师节": ["bloom", "📖", "✏️"], "中秋节": ["moon", "🌕", "☁️"], "国庆节": ["firework", "🎆", "✦"], "万圣夜": ["sail", "🎃", "🦇"], "平安夜": ["snow", "🍎", "❄"], "圣诞节": ["snow", "🎄", "❄"], "跨年夜": ["firework", "🎇", "✧"]};
@@ -1475,7 +1492,7 @@ $('export-html').onclick=async()=>{
  copy.querySelector('#auth-form').hidden=false;copy.querySelector('#editor-form').hidden=true;
  setCalendarYear(copy,pages[0].dataset.date);
  copy.querySelector('#jump').setAttribute('value','2026-12-13');copy.querySelector('#progress').textContent='第 1 / 384 天';
- copy.querySelector('#cat-wand')?.remove();copy.querySelector('#cat-menu').hidden=true;copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
+ copy.querySelector('#cat-menu').hidden=true;copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
  copy.querySelector('title').textContent='2027 · 日历';
  const blob=new Blob(['<!DOCTYPE html>\n'+copy.outerHTML],{type:'text/html;charset=utf-8'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='2027日历-可分享.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -1511,7 +1528,7 @@ exportJson.onclick=async()=>{
 };
 $('import-notes').onclick=()=>$('import-file').click();
 $('import-file').onchange=async()=>{const f=$('import-file').files[0];if(!f)return;try{if(f.size>100*1024*1024)throw Error();const data=JSON.parse(await f.text());if(data.calendar!==2027||!data.days||typeof data.days!=='object')throw Error();const allowed=new Set(pages.map(p=>p.dataset.date));for(const [key,v] of Object.entries(data.days)){if(!allowed.has(key)||!v||typeof v.text!=='string'||v.text.length>10000||(v.image!==null&&typeof v.image!=='undefined'&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v.image)||v.image.length>14000000)))throw Error();}if(data.comfort!==undefined&&(!Array.isArray(data.comfort)||data.comfort.some(x=>typeof x!=='string')||data.comfort.join('\n').length>20000))throw Error();if(!confirm('导入会覆盖备份中对应日期的现有内容，是否继续？'))return;await ready;await new Promise((resolve,reject)=>{const tx=db.transaction(['days','settings'],'readwrite');if(data.comfort!==undefined)tx.objectStore('settings').put(data.comfort,'comfort');for(const [key,v] of Object.entries(data.days))tx.objectStore('days').put(v,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});await editor();await window.renderDay();msg('备份已导入。');}catch{msg('导入失败，请选择有效的日历备份文件。');}finally{$('import-file').value='';}};
-let openWandEditor;
+
 let ticketOwnerRead=null,ticketOwnerWrite=null;
 if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.startsWith('/CAL67/')) {
  const project = 'https://api.github.com/repos/kunkun-ops/CAL67';
@@ -1606,26 +1623,8 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
    $('remove-image').checked=false;$('day-file').value='';preview(pendingImage);
    $('comfort-lines').value=comfort.value.join('\n');editForm.hidden=false;msg('');
  }
- const drafts=new Map();
- const publishedGet=get;
- get=async(store,id)=>store==='days'&&drafts.has(id)?drafts.get(id):publishedGet(store,id);
- let draftMode=false;
- const publishButton=editForm.querySelector('[type=submit]');
- function setDraftMode(active){
-   draftMode=active;
-   publishButton.textContent=active?'本次预览':'保存并发布当天';
-   exportJson.hidden=active;
-   $('save-comfort').hidden=active;
-   $('comfort-lines').readOnly=active;
-   editForm.querySelector('p.admin-help:last-child').textContent=active?'预览只在当前页面有效。要发布，请关闭后从 Admin 登录。':'保存会提交到 CAL67。GitHub Pages 发布完成后，朋友刷新原链接即可查看。';
- }
- openWandEditor=async()=>{
-   modal.showModal();loginForm.hidden=true;editForm.hidden=true;
-   setDraftMode(true);msg('抓到啦！正在打开日历……');
-   try{await editor();msg('小 Grace 抓到逗猫棒啦！')}catch{msg('读取失败，请重新试试。')}
- };
  function promptLogin(){
-   setDraftMode(false);
+
    editForm.hidden=true;loginForm.hidden=false;password.value='';password.focus();
  }
  $('admin-open').onclick=async()=>{modal.showModal();msg('');
@@ -1652,12 +1651,7 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
    try{await commit(file,value);await window.renderDay();msg('已提交。网站发布完成后，朋友刷新即可看到。')}
    catch(e){msg(e.message)}finally{saving=false;buttons.forEach(b=>b.disabled=false)}
  }
- editForm.onsubmit=e=>{e.preventDefault();if(draftMode){
-     drafts.set(pages[current].dataset.date,{text:$('day-text').value,image:$('remove-image').checked?null:pendingImage});
-     window.renderDay();modal.close();return;
-   }
-   drafts.delete(pages[current].dataset.date);
-   save(dayKey,{text:$('day-text').value,image:$('remove-image').checked?null:pendingImage})};
+ editForm.onsubmit=e=>{e.preventDefault();save(dayKey,{text:$('day-text').value,image:$('remove-image').checked?null:pendingImage})};
  $('save-comfort').onclick=()=>save('comfort.json',$('comfort-lines').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean));
  $('admin-lock').onclick=()=>{key='';unlocked=false;authorPreview=false;revision={};refreshLocks();modal.close()};
  modal.addEventListener('cancel',e=>{if(saving)e.preventDefault()});
@@ -1716,83 +1710,45 @@ async function openBook(){
 }
 const oldPat=$('buddy').onclick;
 $('buddy').setAttribute('aria-label','打开小猫菜单');$('buddy').setAttribute('aria-controls','cat-menu');
-let wandFrame=0;
-const toy=document.createElement('div');
-toy.id='cat-wand';
-toy.hidden=true;
-toy.innerHTML=`<svg width="100%" height="100%" aria-hidden="true">
- <path stroke="#765052" stroke-width="8" fill="none"/>
- <path stroke="#edb675" stroke-width="4" fill="none"/>
- <path stroke="#98586f" stroke-width="2" stroke-dasharray="5 3" fill="none"/>
-</svg>
-<button type="button" aria-label="抓住逗猫棒头，解锁 Admin">
-<svg viewBox="0 0 80 80" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">
-<g stroke="#874e65" stroke-width="2">
-<path fill="#ff97ab" d="M40 39Q6 40 6 7Q34 3 40 39Z"/>
-<path fill="#9edbd0" d="M41 40Q37 6 66 4Q74 29 41 40Z"/>
-<path fill="#c7b1ef" d="M41 40Q62 19 78 38Q63 57 41 40Z"/>
-<path d="M17 16L40 40L59 14M41 40L66 38" fill="none" stroke="white"/>
-<circle cx="40" cy="42" r="14" fill="#ffd264"/>
-<path d="M27 44H53M40 48V55" fill="none"/>
-<circle cx="40" cy="49" r="2" fill="#874e65"/>
-<path d="M34 55Q22 60 25 73M45 55Q61 65 55 73" fill="none" stroke="#ec7896" stroke-width="4"/>
-</g></svg></button>`;
-document.body.append(toy);
-const tip=toy.querySelector('button');
-const [rod,shine,string]=toy.querySelectorAll('path');
-function stopWand(){
- cancelAnimationFrame(wandFrame);
- toy.hidden=true;
+const whisper=$('whisper');
+$('secret-cat').replaceChildren($('buddy').querySelector('svg').cloneNode(true));
+let taps=0,lastTap=-Infinity;
+function menu(open){
+ catMenu.hidden=!open;
+ $('buddy').setAttribute('aria-expanded',String(open));
 }
-function flyWand(){
- stopWand();
- toy.hidden=false;
- let x=innerWidth+50,y=innerHeight*.6,start=0,dx,dy,duration;
- function fly(now){
-   if(!start||now>=start+duration){
-     if(start){x+=dx;y+=dy}
-     start=now;
-     for(let attempt=0;attempt<10;attempt++){
-       dx=42+Math.random()*(innerWidth-84)-x;
-       dy=42+Math.random()*(innerHeight-84)-y;
-       if(Math.hypot(dx,dy)>Math.min(innerWidth,innerHeight)*.45)break;
-     }
-     duration=Math.max(370,Math.hypot(dx,dy)/Math.min(1.15,innerWidth*.00055+.35));
-     if(matchMedia('(prefers-reduced-motion: reduce)').matches)duration*=3;
-   }
-   const t=(now-start)/duration;
-   const progress=t*t*(3-2*t);
-   const px=x+dx*progress,py=y+dy*progress;
-   const base=innerWidth+24;
-   const endX=px+(base-px)*.19,endY=py-42+18*Math.sin(now/210);
-   const shaft='M'+base+' '+innerHeight*.72+' L'+endX+' '+endY;
-   rod.setAttribute('d',shaft);
-   shine.setAttribute('d',shaft);
-   string.setAttribute('d','M'+endX+' '+endY+' Q'+(px+24)+' '+(py-65)+' '+px+' '+py);
-   tip.style.transform='translate3d('+(px-40)+'px,'+(py-40)+'px,0) rotate('+Math.sin(now/145)*24+'deg)';
-   wandFrame=requestAnimationFrame(fly);
- }
- fly(performance.now());
-}
-tip.onpointerdown=e=>{
- if(e.button!==0)return;
- tip.setPointerCapture(e.pointerId);
- cancelAnimationFrame(wandFrame);
-};
-tip.onpointercancel=()=>{if(!toy.hidden)flyWand()};
-tip.onclick=async()=>{
+function whisperToGrace(){
  menu(false);
- if(unlocked){$('admin-open').click();return}
- if(authorFile){
-   unlocked=true;authorPreview=true;refreshLocks();
-   $('admin-open').click();return;
+ const lines=[
+   ['嘘——是小 Grace 吗？\n刚刚那三下，是咱俩的暗号吧？','对呀，开门开门'],
+   ['他让我守好明天这一页。\n可是……他没说不许我打哈欠。','那你困不困呀？'],
+   ['哈——欠！我闭眼啦。\n快偷偷看一眼明天，翻完记得合上。\n要是他问起来，就说我一直在睡觉。','悄咪咪翻一页']
+ ];
+ let step=0;
+ function speak(){
+   const end=step===2&&tomorrowIndex()<0;
+   $('secret-line').textContent=end?'咦，已经翻到封底啦。小 Grace，替我保密，我刚才真的睡着了。':lines[step][0];
+   $('secret-reply').textContent=end?'好，晚安小猫':lines[step][1];
  }
- if(ticketSite){await openWandEditor();return}
- $('admin-open').click();
+ $('secret-reply').onclick=()=>{
+   if(++step<lines.length){speak();return}
+   whisper.close();
+   const index=tomorrowIndex();
+   if(index<0)return;
+   peekDate=pages[index].dataset.date;
+   show(index);
+ };
+ speak();whisper.showModal();$('secret-reply').focus();
+}
+$('quiet-close').onclick=()=>whisper.close();
+$('buddy').onclick=()=>{
+ const now=performance.now();
+ taps=now-lastTap<950?taps+1:1;
+ lastTap=now;
+ if(taps===3){taps=0;whisperToGrace();return}
+ oldPat?.();menu(catMenu.hidden);
 };
-function menu(open){catMenu.hidden=!open;if(open)flyWand();else stopWand();$('buddy').setAttribute('aria-expanded',String(open))}
-$('buddy').onclick=()=>{oldPat?.();menu(catMenu.hidden);if(!catMenu.hidden)$('open-tickets').focus()};
-document.addEventListener('click',e=>{if(e.target.closest('button,a,input')&&!e.target.closest('#cat-menu,#buddy,#cat-wand'))menu(false)});
+document.addEventListener('click',e=>{if(!e.target.closest('#cat-menu,#buddy')){taps=0;menu(false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!catMenu.hidden){menu(false);$('buddy').focus()}});
 $('open-tickets').onclick=()=>{menu(false);openBook()};$('ticket-close').onclick=()=>book.close();$('ticket-cancel').onclick=()=>confirmTicket.close();
 $('ticket-use').onclick=async()=>{
