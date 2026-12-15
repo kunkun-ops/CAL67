@@ -295,7 +295,7 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 #sky-dust{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 #sky-dust i{position:absolute;width:var(--size);height:var(--size);background:#fff9df;border-radius:50%;box-shadow:0 0 6px #e1eaff;animation:twinkle var(--period) ease-in-out var(--phase) infinite}
 #sky-dust i:nth-child(7n){border-radius:0;clip-path:polygon(50% 0,60% 39%,100% 50%,60% 61%,50% 100%,40% 61%,0 50%,40% 39%);background:#fff0bf}
-@keyframes twinkle{0%,100%{opacity:.16;transform:scale(.62)}44%{opacity:.62}58%{opacity:1;transform:scale(1.32)}75%{opacity:.42}}
+@keyframes twinkle{0%,100%{opacity:.34}50%{opacity:.76}}
 .sky-top{display:flex;align-items:center;gap:10px;padding:22px 5vw 0;position:relative}
 .sky-top strong{font:clamp(23px,4vw,38px) CalendarHand,cursive;margin-right:auto}
 #memories .sky-top button{background:#ffffff18;border:1px solid #fff6;color:#fff4cf;box-shadow:none;padding:8px 14px}
@@ -303,12 +303,8 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 #memory-field{position:absolute;inset:110px 4% 15%;overflow:auto;overscroll-behavior:contain}
 #memory-field .memory-star{position:absolute;width:62px;height:62px;padding:5px;transform:translate(-50%,-50%);background:none;border:0;box-shadow:none;animation:starglow var(--period) ease-in-out var(--phase) infinite}
 .memory-star svg{width:100%;transition:scale .22s}.memory-star:hover svg{scale:1.2}
-@keyframes starglow{
- 0%,100%{opacity:.68;filter:drop-shadow(0 0 4px #ffbf61)}
- 43%{opacity:1;filter:brightness(1.25) drop-shadow(0 0 11px #ffdb78) drop-shadow(0 0 19px #ffb754aa)}
- 65%{opacity:.84;filter:drop-shadow(0 0 7px #ffcd79)}
- 76%{opacity:1;filter:brightness(1.1) drop-shadow(0 0 12px #ffdb78)}
-}
+@keyframes starglow{0%,100%{opacity:.68}50%{opacity:.96}}
+#memory-field .memory-star{filter:drop-shadow(0 0 7px #ffdb7880)}
 @media(prefers-reduced-motion:reduce){#sky-dust i,#memory-field .memory-star{animation:none}}
 .ridge{position:absolute;bottom:0;left:0;width:100%;height:15%;pointer-events:none}
 #memory-card{width:min(420px,92vw);max-height:88svh;padding:36px 19px 20px;background:#fffbf1;color:#594862;border:0;border-radius:12px;text-align:center}
@@ -337,6 +333,15 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 #meteors i:before{content:"";position:absolute;left:-2px;top:-1px;background:white;border-radius:50%;width:4px;height:4px;box-shadow:0 0 10px 2px #bcdcff}
 @keyframes shoot{0%{opacity:0;transform:rotate(-28deg) scaleX(.1)}20%{opacity:1}70%{opacity:.85}100%{opacity:0;transform:translate(-48vw,25.5vw) rotate(-28deg)}}
 @media(prefers-reduced-motion:reduce){#memory-field .memory-star svg{animation:none}#meteors{display:none}}
+
+#memory-card,#memory-card *{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important}
+#memory-card{width:min(540px,93vw);padding:0 clamp(18px,4vw,32px) 26px;color:#493c36;background:linear-gradient(115deg,#fffdf6,#f7efdf);border:1px solid #fffcf3;border-radius:6px;box-shadow:0 24px 80px #110e2d66,0 4px 0 #d8c8ac;scrollbar-width:thin;scrollbar-color:#c7b69d transparent;overscroll-behavior:contain}
+.album-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;background:#fcf7eb;padding:10px 0;margin-bottom:14px;border-bottom:1px solid #ddcfb9;color:#846442;font-size:13px;letter-spacing:2px;font-variant-numeric:tabular-nums}
+#memory-card #star-close{position:static;width:32px;height:32px;padding:0;border-radius:50%;color:#695140;font:22px/1 system-ui;background:#eee4d4}
+#star-photo{display:block;width:auto;max-width:100%;max-height:40svh;margin:6px auto 22px;border-radius:1px;border:7px solid #fff;box-shadow:0 2px 9px #50371928;object-fit:contain}
+#album-date{color:#936343;text-align:left;font-size:14px;font-weight:600;letter-spacing:1.6px;font-variant-numeric:tabular-nums;margin:16px 0 10px}
+#memory-card #star-story{font-size:16px;line-height:2;font-weight:400;text-align:left;letter-spacing:.025em;margin:12px 0 18px;background:repeating-linear-gradient(transparent 0 31px,#b4956c26 31px 32px);padding-bottom:1px}
+#memory-card :is(#star-change,#star-save){font-size:14px;font-weight:500;background:#efe4d1;border:1px solid #d8c5aa;border-radius:7px;box-shadow:none;color:#715338}
 </style>
 <!-- 农历节日日期参考：https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf；节日标记不代表放假或调休。 -->
 <!-- Embedded font: ZCOOL KuaiLe, SIL Open Font License 1.1
@@ -930,8 +935,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <svg class="ridge" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#584f86" d="M0 37L112 15L245 70L316 47L525 99L757 31L835 60L1040 20L1200 65V140H0Z"/><path fill="#27284d" d="M0 53Q260 117 460 80T850 89L1200 40V140H0Z"/><path fill="#171933" d="M0 80Q330 151 576 98T1200 96V140H0Z"/></svg>
 </dialog>
 <dialog id="memory-card" aria-label="星星里的回忆">
-<button id="star-close" aria-label="合上回忆">×</button>
-<img id="star-photo" alt="回忆照片" hidden><p id="star-story"></p>
+<header class="album-head"><span id="album-label"></span><button id="star-close" aria-label="合上回忆">×</button></header>
+<img id="star-photo" alt="回忆照片" hidden><div id="album-date" hidden></div><p id="star-story"></p>
 <button id="star-change" hidden>编辑这颗星</button>
 <form id="star-form"><fieldset id="star-edit"><fieldset id="sizes"><legend>星星大小</legend><label><input type="radio" name="size" value="small" ><span style="font-size:16px">✦</span>小</label><label><input type="radio" name="size" value="medium" checked><span style="font-size:22px">✦</span>中</label><label><input type="radio" name="size" value="large" ><span style="font-size:29px">✦</span>大</label></fieldset><label>选一张照片<input id="star-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <textarea id="star-text" aria-label="回忆" placeholder="那一天，我们……" maxlength="5000" required></textarea>
@@ -1944,7 +1949,7 @@ function fillSky(){
    point.style.top=Math.random()*100+'%';
    const size=i%7===0?5+Math.random()*7:1+Math.random()*2;
    point.style.setProperty('--size',size+'px');
-   setTwinkle(point,1.8+Math.random()*4);
+   setTwinkle(point,5+Math.random()*5);
    dots.append(point);
  }
  dust.append(dots);
@@ -1965,7 +1970,7 @@ function placeStars(){
    star.type='button';star.className='memory-star';star.dataset.size=memorySize(memory);
    star.style.left=((cell%cols+.5+.15*Math.sin(i*42))/cols*100)+'%';
    star.style.top=((row+.5+.17*Math.cos(i*13))/rows+Math.floor(i/count))*100+'%';
-   setTwinkle(star,2.4+Math.random()*1.8);
+   setTwinkle(star,6+Math.random()*3);
    star.setAttribute('aria-label','回忆 '+(i+1)+' '+memory.text.slice(0,24));
    star.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffd98a" d="M32 1Q35 28 62 32Q35 35 32 63Q29 36 2 32Q29 28 32 1"/><path fill="#fff4c7" d="M13 13Q32 27 51 13Q37 32 51 51Q32 37 13 51Q27 32 13 13"/><circle cx="32" cy="32" r="6" fill="white"/></svg>';
    star.onclick=()=>showMemory(memory);
@@ -1977,7 +1982,12 @@ function showMemory(memory){
  $('star-photo').hidden=!memory;
  if(memory)$('star-photo').src=memory.image;
  else $('star-photo').removeAttribute('src');
- $('star-story').textContent=memory?.text||'';
+ const story=memory?.text||'';
+ const dateLine=story.match(/^\s*(\d{1,4}[.\/-]\d{1,2}[.\/-]\d{1,4}|\d{4}年\d{1,2}月\d{1,2}日)[ \t]*\r?\n/);
+ $('album-label').textContent=memory?'我们的星空  ·  '+String(memories.indexOf(memory)+1).padStart(2,'0')+' / '+memories.length:'添加星星';
+ $('album-date').hidden=!dateLine;
+ $('album-date').textContent=dateLine?.[1]||'';
+ $('star-story').textContent=story.slice(dateLine?.[0].length||0);
  $('star-story').hidden=!memory;
  $('star-edit').hidden=!!memory;
  $('star-form').reset();
@@ -1985,10 +1995,10 @@ function showMemory(memory){
  $('star-error').textContent='';
  $('star-change').hidden=!memory||!unlocked;
  $('star-save').textContent=ticketSite?'保存并发布':'保存到本机';
- memoryCard.showModal();
+ memoryCard.showModal();memoryCard.scrollTop=0;
 }
 $('star-change').onclick=()=>{
- $('star-text').value=selectedStar.text;
+ $('album-date').hidden=true;$('star-text').value=selectedStar.text;
  $('star-story').hidden=true;$('star-edit').hidden=false;$('star-change').hidden=true;
 };
 $('star-add').onclick=()=>{if(unlocked)showMemory(null)};
