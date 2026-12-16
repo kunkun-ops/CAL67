@@ -342,6 +342,23 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 #album-date{color:#936343;text-align:left;font-size:14px;font-weight:600;letter-spacing:1.6px;font-variant-numeric:tabular-nums;margin:16px 0 10px}
 #memory-card #star-story{font-size:16px;line-height:2;font-weight:400;text-align:left;letter-spacing:.025em;margin:12px 0 18px;background:repeating-linear-gradient(transparent 0 31px,#b4956c26 31px 32px);padding-bottom:1px}
 #memory-card :is(#star-change,#star-save){font-size:14px;font-weight:500;background:#efe4d1;border:1px solid #d8c5aa;border-radius:7px;box-shadow:none;color:#715338}
+
+#memory-card :is(video,audio){width:100%;max-height:38svh;margin:6px 0;border-radius:8px}
+#star-edit #special{display:inline-block;width:auto;accent-color:#655387}
+.special-toggle{display:block;margin:0 auto 10px}
+#special-controls{display:flex;flex-wrap:wrap;justify-content:space-around;gap:10px;padding:12px;background:#29284e;color:#fff9dd;border-radius:16px;margin-bottom:16px}
+#special-controls label{font-size:13px}
+#special-controls select,#special-controls #glow{display:block;width:78px;height:32px;margin:6px 0;border:none;border-radius:7px;background:#fff7ea;color:#493657}
+#star-sample{width:100%;height:92px;position:relative;display:grid;place-items:center}
+#memory-field .memory-star[data-effect],#star-sample{color:var(--glow);filter:drop-shadow(0 0 6px var(--glow))}
+#star-sample svg{width:var(--diameter)}
+.mote{position:absolute;pointer-events:none;top:50%;left:50%;width:4px;height:4px;border-radius:50%;background:currentColor;animation:orbit 6s linear infinite}
+[data-effect=rise] .mote{animation-name:fireflies;animation-duration:4s}
+[data-effect=shine] .mote{animation-name:shimmer;animation-duration:4.8s;width:9px;height:9px;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%)}
+@keyframes orbit{from{transform:rotate(var(--angle)) translateX(calc(var(--diameter)*.72))}to{transform:rotate(calc(360deg + var(--angle))) translateX(calc(var(--diameter)*.72))}}
+@keyframes fireflies{0%,100%{opacity:0;transform:translateY(16px) rotate(var(--angle)) translateX(23px)}50%{opacity:.9}99%{opacity:0;transform:translateY(-35px) rotate(var(--angle)) translateX(23px)}}
+@keyframes shimmer{0%,100%{opacity:.12;transform:rotate(var(--angle)) translateX(calc(var(--diameter)*.62)) scale(.5)}50%{opacity:.95;transform:rotate(var(--angle)) translateX(calc(var(--diameter)*.8))}}
+@media(prefers-reduced-motion:reduce){.mote{display:none}}
 </style>
 <!-- 农历节日日期参考：https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf；节日标记不代表放假或调休。 -->
 <!-- Embedded font: ZCOOL KuaiLe, SIL Open Font License 1.1
@@ -936,10 +953,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </dialog>
 <dialog id="memory-card" aria-label="星星里的回忆">
 <header class="album-head"><span id="album-label"></span><button id="star-close" aria-label="合上回忆">×</button></header>
-<img id="star-photo" alt="回忆照片" hidden><div id="album-date" hidden></div><p id="star-story"></p>
+<img id="star-photo" alt="回忆照片" hidden><video id="video-player" hidden controls playsinline preload="metadata"></video><audio id="audio-player" hidden controls preload="metadata"></audio><div id="album-date" hidden></div><p id="star-story"></p>
 <button id="star-change" hidden>编辑这颗星</button>
-<form id="star-form"><fieldset id="star-edit"><fieldset id="sizes"><legend>星星大小</legend><label><input type="radio" name="size" value="small" ><span style="font-size:16px">✦</span>小</label><label><input type="radio" name="size" value="medium" checked><span style="font-size:22px">✦</span>中</label><label><input type="radio" name="size" value="large" ><span style="font-size:29px">✦</span>大</label></fieldset><label>选一张照片<input id="star-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
-<textarea id="star-text" aria-label="回忆" placeholder="那一天，我们……" maxlength="5000" required></textarea>
+<form id="star-form"><fieldset id="star-edit"><label class="special-toggle"><input id="special" type="checkbox"> 特别星星</label>
+<div id="special-controls" hidden><div id="star-sample"></div>
+<label>造型<select id="shape"><option value="sparkle">十字星</option><option value="classic">五角星</option><option value="heart">爱心</option><option value="moon">月牙</option><option value="flower">花朵</option></select></label>
+<label>颜色<input id="glow" type="color" value="#ffc970"></label>
+<label>粒子<select id="effect"><option value="orbit">星环</option><option value="rise">萤火</option><option value="shine">星芒</option><option value="none">关闭</option></select></label></div>
+<fieldset id="sizes"><legend>星星大小</legend><label><input type="radio" name="size" value="small" ><span style="font-size:16px">✦</span>小</label><label><input type="radio" name="size" value="medium" checked><span style="font-size:22px">✦</span>中</label><label><input type="radio" name="size" value="large" ><span style="font-size:29px">✦</span>大</label></fieldset><label>选一张照片<input id="star-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<label>视频 · MP4<input type="file" id="video-file" accept=".mp4,video/mp4"></label><button type="button" id="remove-video" hidden>移除视频</button>
+<label>音频 · M4A<input type="file" id="audio-file" accept=".m4a,audio/mp4,audio/x-m4a"></label><button type="button" id="remove-audio" hidden>移除音频</button>
+<small style="display:block">每个音视频文件最多 25 MB</small><textarea id="star-text" aria-label="回忆" placeholder="那一天，我们……" maxlength="5000" required></textarea>
 <button id="star-save">保存</button></fieldset><div id="star-error" role="status"></div></form></dialog>
 <dialog id="playroom" aria-label="逗猫">
 <div id="play-guide">移动鼠标或手指带小猫跑，点羽毛收获蹭蹭</div>
@@ -1630,7 +1654,7 @@ $('export-html').onclick=async()=>{
  copy.querySelector('#auth-form').hidden=false;copy.querySelector('#editor-form').hidden=true;
  setCalendarYear(copy,pages[0].dataset.date);
  copy.querySelector('#jump').setAttribute('value','2026-12-13');copy.querySelector('#progress').textContent='第 1 / 384 天';
- copy.querySelector('#sky-dust').replaceChildren();copy.querySelector('#memory-field').replaceChildren();copy.querySelector('#star-photo').removeAttribute('src');copy.querySelector('#star-story').textContent='';copy.querySelector('#leaping-cat')?.remove();copy.querySelector('#buddy').style.opacity='';copy.querySelector('#pull-cord').classList.remove('down');copy.querySelector('#cat-menu').setAttribute('inert','');copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
+ copy.querySelector('#sky-dust').replaceChildren();copy.querySelectorAll('#memory-card video,#memory-card audio').forEach(el=>el.removeAttribute('src'));copy.querySelector('#memory-field').replaceChildren();copy.querySelector('#star-photo').removeAttribute('src');copy.querySelector('#star-story').textContent='';copy.querySelector('#leaping-cat')?.remove();copy.querySelector('#buddy').style.opacity='';copy.querySelector('#pull-cord').classList.remove('down');copy.querySelector('#cat-menu').setAttribute('inert','');copy.querySelector('#calendar').hidden=false;copy.querySelector('#calendar-locked').hidden=true;copy.querySelector('#admin-open').hidden=true;copy.querySelector('#prev').disabled=true;copy.querySelector('#next').disabled=false;copy.querySelector('#export-html').disabled=false;
  copy.querySelector('title').textContent='2027 · 日历';
  const blob=new Blob(['<!DOCTYPE html>\n'+copy.outerHTML],{type:'text/html;charset=utf-8'});
  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download='2027日历-可分享.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),30000);
@@ -1661,12 +1685,57 @@ exportJson.onclick=async()=>{
    const blob=new Blob([JSON.stringify({calendar:2027,...data})],{type:'application/json;charset=utf-8'});
    const url=URL.createObjectURL(blob),link=document.createElement('a');
    link.href=url;link.download='2027日历内容备份.json';document.body.append(link);link.click();link.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),30000);msg('已导出 JSON，包含留言、图片、抱抱话语和兑换记录。');
+   setTimeout(()=>URL.revokeObjectURL(url),30000);msg('已导出 JSON，包含留言、图片、抱抱话语、兑换记录和 '+data.stars.length+' 颗星星。');
  }catch(error){msg('导出失败：'+error.message);}finally{exportJson.disabled=false;}
 };
 $('import-notes').onclick=()=>$('import-file').click();
-$('import-file').onchange=async()=>{const f=$('import-file').files[0];if(!f)return;try{if(f.size>100*1024*1024)throw Error();const data=JSON.parse(await f.text());if(data.calendar!==2027||!data.days||typeof data.days!=='object')throw Error();const allowed=new Set(pages.map(p=>p.dataset.date));for(const [key,v] of Object.entries(data.days)){if(!allowed.has(key)||!v||typeof v.text!=='string'||v.text.length>10000||(v.image!==null&&typeof v.image!=='undefined'&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v.image)||v.image.length>14000000)))throw Error();}if(data.comfort!==undefined&&(!Array.isArray(data.comfort)||data.comfort.some(x=>typeof x!=='string')||data.comfort.join('\n').length>20000))throw Error();if(!confirm('导入会覆盖备份中对应日期的现有内容，是否继续？'))return;await ready;await new Promise((resolve,reject)=>{const tx=db.transaction(['days','settings'],'readwrite');if(data.comfort!==undefined)tx.objectStore('settings').put(data.comfort,'comfort');for(const [key,v] of Object.entries(data.days))tx.objectStore('days').put(v,key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});await editor();await window.renderDay();msg('备份已导入。');}catch{msg('导入失败，请选择有效的日历备份文件。');}finally{$('import-file').value='';}};
-
+$('import-file').onchange=async()=>{
+ const input=$('import-file'),file=input.files[0];
+ if(!file||!unlocked||ticketSite)return;
+ try{
+   if(file.size>350*1024*1024)throw Error();
+   const raw=JSON.parse(await file.text());
+   const data=Array.isArray(raw)?{calendar:2027,days:{},stars:raw}:raw;
+   if(data.calendar!==2027||!data.days||typeof data.days!=='object'||Array.isArray(data.days))throw Error();
+   const allowed=new Set(pages.map(p=>p.dataset.date));for(const [key,v] of Object.entries(data.days)){if(!allowed.has(key)||!v||typeof v.text!=='string'||v.text.length>10000||(v.image!==null&&typeof v.image!=='undefined'&&(!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(v.image)||v.image.length>14000000)))throw Error();}if(data.comfort!==undefined&&(!Array.isArray(data.comfort)||data.comfort.some(x=>typeof x!=='string')||data.comfort.join('\n').length>20000))throw Error();
+   if(data.stars!==undefined){
+     if(!Array.isArray(data.stars))throw Error();
+     const ids=new Set();
+     for(const star of data.stars){
+       if(!star||typeof star.id!=='string'||!star.id||ids.has(star.id)||typeof star.text!=='string'||
+          (!star.image&&!star.video&&!star.audio)||mediaKinds.some(kind=>star[kind]&&!validMedia(kind,star[kind]))||
+          (star.image&&!/^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(star.image)))throw Error();
+       ids.add(star.id);
+     }
+   }
+   const tickets=Object.entries(data.tickets??{});
+   for(const [id,receipt] of tickets){
+     if(!ticketList.some(t=>t[0]===id)||(receipt!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(receipt?.date)))throw Error();
+   }
+   const summary=['对应日期的日历','抱抱话语','全部星星','对应兑换券的使用状态']
+     .filter((_,i)=>[Object.keys(data.days).length,data.comfort,data.stars,tickets.length][i]).join('、');
+   if(!summary||!confirm('将覆盖本机的'+summary+'。确定导入吗？'))return;
+   await ready;
+   await new Promise((resolve,reject)=>{
+     const tx=db.transaction(['days','settings'],'readwrite');
+     tx.oncomplete=resolve;
+     tx.onabort=()=>reject(tx.error);
+     const settings=tx.objectStore('settings');
+     try{
+       if(data.comfort!==undefined)settings.put(data.comfort,'comfort');
+       if(data.stars!==undefined)settings.put(data.stars,'memories');
+       for(const [id,receipt] of tickets){
+         if(receipt)settings.put(receipt,'ticket-'+id);
+         else settings.delete('ticket-'+id);
+       }
+       for(const [date,day] of Object.entries(data.days))tx.objectStore('days').put(day,date);
+     }catch(error){tx.abort();reject(error)}
+   });
+   await editor();await window.renderDay();
+   msg('已导入'+summary+(data.stars?'，共 '+data.stars.length+' 颗星星。':'。'));
+ }catch(error){msg(error?.name==='QuotaExceededError'?'本机空间不足，未导入。':'导入失败，请检查日历或星星备份文件。')}
+ finally{input.value=''}
+};
 let loadSky,storeSky;
 let ticketOwnerRead=null,ticketOwnerWrite=null;
 if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.startsWith('/CAL67/')) {
@@ -1700,7 +1769,32 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
    const value=await publicData('stars.json');
    return Array.isArray(value)?value:[];
  };
- storeSky=updated=>commit('stars.json',updated);
+ storeSky=async(updated,entry)=>{
+   if(!unlocked||!key)throw Error('请重新登录。');
+   const uploads=mediaKinds.filter(kind=>validMedia(kind,entry[kind]));
+   if(!uploads.length)return commit('stars.json',updated);
+   const head=await api(project+'/commits/main');
+   const existing=await api(files+'stars.json?ref='+head.sha,{},true);
+   if((existing?.sha||null)!==revision['stars.json'])throw Error('星空有更新，请重新打开星空。');
+   const tree=[];
+   const gitPost=(path,body)=>api(project+'/git/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+   const saved={...entry};
+   for(const kind of uploads){
+     const path='calendar-media/'+crypto.randomUUID()+(kind==='video'?'.mp4':'.m4a');
+     const blob=await gitPost('blobs',{encoding:'base64',content:entry[kind].split(',')[1]});
+     tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
+     saved[kind]=path;
+   }
+   const stars=updated.map(m=>m===entry?saved:m);
+   const index=await gitPost('blobs',{encoding:'utf-8',content:JSON.stringify(stars)});
+   tree.push({path:'calendar-content/stars.json',mode:'100644',type:'blob',sha:index.sha});
+   const snapshot=await gitPost('trees',{base_tree:head.commit.tree.sha,tree});
+   const change=await gitPost('commits',{message:'更新星空回忆',tree:snapshot.sha,parents:[head.sha]});
+   await api(project+'/git/refs/heads/main',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({sha:change.sha,force:false})});
+   revision['stars.json']=index.sha;published.set('stars.json',stars);
+   Object.assign(entry,saved);
+ };
+
  ticketOwnerRead=async file=>{
    const data=await api(project+'/contents/'+file+'?ref=main',{},true);
    return data?JSON.parse(atob(data.content)):null;
@@ -1755,6 +1849,15 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
      const blob=await api(project+'/git/blobs/'+item.sha);
      const value=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(blob.content),c=>c.charCodeAt(0))));
      if(isSky)stars=value;else if(isDay)days[id]=value;else if(isComfort)comfort=value;else tickets[id]=value;
+   }
+   for(const star of stars){
+     for(const kind of mediaKinds){
+       if(!assetPath(kind,star[kind]))continue;
+       const item=tree.tree.find(item=>item.path===star[kind]);
+       if(!item)throw Error('找不到星星附件。');
+       const blob=await api(project+'/git/blobs/'+item.sha);
+       star[kind]='data:'+kind+'/mp4;base64,'+blob.content.replace(/\s/g,'');
+     }
    }
    return {days,comfort,tickets,stars};
  };
@@ -1922,6 +2025,82 @@ function setTwinkle(element,seconds){
  element.style.setProperty('--period',seconds+'s');
  element.style.setProperty('--phase',-Math.random()*seconds+'s');
 }
+const mediaKinds=['video','audio'];
+const mediaDraft={};
+const pendingMedia=new Set();
+const shapes={
+ sparkle:'M32 1Q35 28 62 32Q35 35 32 63Q29 36 2 32Q29 28 32 1',
+ classic:'M32 2 41 22 63 25 47 40 51 62 32 51 13 62 17 40 1 25 23 22Z',
+ heart:'M32 58C-29 18 19-9 32 16C45-9 93 18 32 58Z',
+ moon:'M47 4A30 30 0 1 0 60 45A26 26 0 0 1 47 4Z',
+ flower:'M32 16C17-14 0 16 16 25C-13 28 8 58 23 45C12 73 52 65 42 45C62 60 74 26 48 25C68 6 37-6 32 16Z'
+};
+function paintSpecial(node,settings){
+ node.replaceChildren();
+ const color=/^#[a-f0-9]{6}$/i.test(settings.color)?settings.color:'#ffc970';
+ node.style.setProperty('--glow',color);
+ const d=Object.hasOwn(shapes,settings.shape)?shapes[settings.shape]:shapes.sparkle;
+ node.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="currentColor" stroke="#fff8e7" stroke-width="1.5" stroke-linejoin="round" d="'+d+'"/></svg>';
+ for(let i=0;i<10&&settings.effect!=='none';i++){
+   const mote=document.createElement('i');
+   mote.className='mote';
+   mote.style.setProperty('--angle',i*36+'deg');
+   mote.style.animationDelay=-i*.41+'s';
+   node.append(mote);
+ }
+ node.dataset.effect=settings.effect;
+}
+function starSettings(){
+ return {shape:$('shape').value,color:$('glow').value,effect:$('effect').value};
+}
+function refreshPreview(){
+ $('special-controls').hidden=!$('special').checked;
+ const preview=$('star-sample');
+ preview.style.setProperty('--diameter',({small:24,medium:39,large:58})[$('star-form').elements.namedItem('size').value]+'px');
+ paintSpecial(preview,starSettings());
+}
+$('star-form').addEventListener('input',e=>{
+ if(e.target.matches('select,#glow,#special,[name=size]'))refreshPreview();
+});
+function validMedia(kind,value){
+ return typeof value==='string'&&value.startsWith('data:'+kind+'/mp4;base64,')&&value.length>24;
+}
+function assetPath(kind,value){
+ return typeof value==='string'&&new RegExp('^calendar-media/[a-f0-9-]{36}[.]'+(kind==='video'?'mp4':'m4a')+'$').test(value);
+}
+function previewMedia(kind,value){
+ mediaDraft[kind]=value;
+ const player=$(kind+'-player');
+ player.pause();player.removeAttribute('src');
+ player.hidden=!value;
+ if(validMedia(kind,value)||assetPath(kind,value))player.src=value;
+ player.load();
+ $('remove-'+kind).hidden=!value;
+}
+for(const kind of mediaKinds){
+ const input=$(kind+'-file');
+ $('remove-'+kind).onclick=()=>{input.value='';previewMedia(kind,null)};
+ input.onchange=async()=>{
+   const file=input.files[0];
+   if(!file)return;
+   const ext=kind==='video'?'mp4':'m4a';
+   if(!file.name.toLowerCase().endsWith('.'+ext)||file.size>25*1024*1024||!file.size){
+     input.value='';$('star-error').textContent='请选择 25 MB 以内的 '+ext.toUpperCase()+' 文件。';return;
+   }
+   const reader=new FileReader();
+   reader.onload=()=>{
+     if(input.files[0]!==file)return;
+     previewMedia(kind,'data:'+kind+'/mp4;base64,'+reader.result.split(',')[1]);
+     $('star-error').textContent='';
+   };
+   reader.onerror=()=>{$('star-error').textContent='读取失败，请重新选择。'};
+   pendingMedia.add(reader);reader.onloadend=()=>pendingMedia.delete(reader);reader.readAsDataURL(file);
+ };
+}
+memoryCard.addEventListener('close',()=>{
+ for(const kind of mediaKinds)previewMedia(kind,null);
+});
+
 function memorySize(memory){
  return ['small','large'].includes(memory?.size)?memory.size:'medium';
 }
@@ -1973,14 +2152,15 @@ function placeStars(){
    setTwinkle(star,6+Math.random()*3);
    star.setAttribute('aria-label','回忆 '+(i+1)+' '+memory.text.slice(0,24));
    star.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffd98a" d="M32 1Q35 28 62 32Q35 35 32 63Q29 36 2 32Q29 28 32 1"/><path fill="#fff4c7" d="M13 13Q32 27 51 13Q37 32 51 51Q32 37 13 51Q27 32 13 13"/><circle cx="32" cy="32" r="6" fill="white"/></svg>';
+   if(memory.special)paintSpecial(star,memory.special);
    star.onclick=()=>showMemory(memory);
    field.append(star);
  });
 }
 function showMemory(memory){
  selectedStar=memory;
- $('star-photo').hidden=!memory;
- if(memory)$('star-photo').src=memory.image;
+ $('star-photo').hidden=!memory?.image;
+ if(memory?.image)$('star-photo').src=memory.image;
  else $('star-photo').removeAttribute('src');
  const story=memory?.text||'';
  const dateLine=story.match(/^\s*(\d{1,4}[.\/-]\d{1,2}[.\/-]\d{1,4}|\d{4}年\d{1,2}月\d{1,2}日)[ \t]*\r?\n/);
@@ -1991,7 +2171,13 @@ function showMemory(memory){
  $('star-story').hidden=!memory;
  $('star-edit').hidden=!!memory;
  $('star-form').reset();
- $('star-form').elements.namedItem('size').value=memorySize(memory);
+ $('special').checked=!!memory?.special;
+ if(memory?.special){
+   for(const key of ['shape','effect'])$(key).value=memory.special[key];
+   $('glow').value=memory.special.color;
+ }
+ for(const kind of mediaKinds)previewMedia(kind,memory?.[kind]||null);
+ $('star-form').elements.namedItem('size').value=memorySize(memory);refreshPreview();
  $('star-error').textContent='';
  $('star-change').hidden=!memory||!unlocked;
  $('star-save').textContent=ticketSite?'保存并发布':'保存到本机';
@@ -2026,14 +2212,15 @@ $('star-form').onsubmit=async e=>{
  e.preventDefault();
  if(!unlocked||starSaving)return;
  const text=$('star-text').value.trim();
- if(!text||$('star-photo').hidden){$('star-error').textContent='选一张照片，再写几句话吧。';return}
+ if(pendingMedia.size){$('star-error').textContent='正在读取文件，请稍后再保存。';return}
+ if(!text||($('star-photo').hidden&&!mediaDraft.video&&!mediaDraft.audio)){$('star-error').textContent='至少选择一种照片、视频或音频，再写几句话。';return}
  if($('star-save').disabled)return;
- const entry={id:selectedStar?.id||crypto.randomUUID(),size:$('star-form').elements.namedItem('size').value,text,image:$('star-photo').src};
+ const entry={id:selectedStar?.id||crypto.randomUUID(),size:$('star-form').elements.namedItem('size').value,text,image:$('star-photo').hidden?null:$('star-photo').src,special:$('special').checked?starSettings():null,...mediaDraft};
  const updated=selectedStar?memories.map(m=>m===selectedStar?entry:m):[...memories,entry];
  starSaving=true;$('star-close').disabled=true;$('star-edit').disabled=true;
  $('star-error').textContent='正在保存……';
  try{
-   if(ticketSite)await storeSky(updated);
+   if(ticketSite)await storeSky(updated,entry);
    else await put('settings','memories',updated);
    memories=updated;memoryCard.close();placeStars();
    $('sky-message').textContent=ticketSite?'已提交，发布完成后刷新就能看到。':'已保存到本机。';
