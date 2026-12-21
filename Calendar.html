@@ -359,6 +359,8 @@ body[data-feast] .keepsake{background:radial-gradient(ellipse at 50% 0,var(--tin
 @keyframes fireflies{0%,100%{opacity:0;transform:translateY(16px) rotate(var(--angle)) translateX(23px)}50%{opacity:.9}99%{opacity:0;transform:translateY(-35px) rotate(var(--angle)) translateX(23px)}}
 @keyframes shimmer{0%,100%{opacity:.12;transform:rotate(var(--angle)) translateX(calc(var(--diameter)*.62)) scale(.5)}50%{opacity:.95;transform:rotate(var(--angle)) translateX(calc(var(--diameter)*.8))}}
 @media(prefers-reduced-motion:reduce){.mote{display:none}}
+#star-jump{font:15px system-ui;color:#fff5ce;background:#30355e;border:1px solid #ffffff59;padding:9px 12px;border-radius:16px;max-width:45vw}
+@media(max-width:560px){.sky-top{flex-wrap:wrap;padding-top:12px;gap:6px}#star-jump{order:4;max-width:100%;width:100%;padding:5px 10px}#memory-field{top:145px}#sky-message{font-size:14px}}
 </style>
 <!-- 农历节日日期参考：https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf；节日标记不代表放假或调休。 -->
 <!-- Embedded font: ZCOOL KuaiLe, SIL Open Font License 1.1
@@ -947,7 +949,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <p class="hint">使用键盘左右方向键翻页 · 手机可左右滑动</p>
 </main>
 <dialog id="memories" aria-label="看星星">
-<div id="meteors" aria-hidden="true"></div><div id="sky-dust" aria-hidden="true"></div><div class="sky-top"><strong>我们的星空</strong><button id="star-add" hidden>＋ 添加星星</button><button id="sky-close" aria-label="退出星空">×</button></div>
+<div id="meteors" aria-hidden="true"></div><div id="sky-dust" aria-hidden="true"></div><div class="sky-top"><strong>我们的星空</strong><select id="star-jump" aria-label="按星星编号跳转" disabled><option>按编号跳转</option></select><button id="star-add" hidden>＋ 添加星星</button><button id="sky-close" aria-label="退出星空">×</button></div>
 <p id="sky-message" role="status"></p><div id="memory-field"></div>
 <svg class="ridge" viewBox="0 0 1200 140" preserveAspectRatio="none" aria-hidden="true"><path fill="#584f86" d="M0 37L112 15L245 70L316 47L525 99L757 31L835 60L1040 20L1200 65V140H0Z"/><path fill="#27284d" d="M0 53Q260 117 460 80T850 89L1200 40V140H0Z"/><path fill="#171933" d="M0 80Q330 151 576 98T1200 96V140H0Z"/></svg>
 </dialog>
@@ -963,7 +965,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <fieldset id="sizes"><legend>星星大小</legend><label><input type="radio" name="size" value="small" ><span style="font-size:16px">✦</span>小</label><label><input type="radio" name="size" value="medium" checked><span style="font-size:22px">✦</span>中</label><label><input type="radio" name="size" value="large" ><span style="font-size:29px">✦</span>大</label></fieldset><label>选一张照片<input id="star-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
 <label>视频 · MP4<input type="file" id="video-file" accept=".mp4,video/mp4"></label><button type="button" id="remove-video" hidden>移除视频</button>
 <label>音频 · M4A<input type="file" id="audio-file" accept=".m4a,audio/mp4,audio/x-m4a"></label><button type="button" id="remove-audio" hidden>移除音频</button>
-<small style="display:block">每个音视频文件最多 25 MB</small><textarea id="star-text" aria-label="回忆" placeholder="那一天，我们……" maxlength="5000" required></textarea>
+<small style="display:block">每个音视频文件最多 25 MB</small><textarea id="star-text" aria-label="回忆" placeholder="第一行填日期，例如 3/8/2026&#10;那一天，我们……" maxlength="5000" required></textarea>
 <button id="star-save">保存</button></fieldset><div id="star-error" role="status"></div></form></dialog>
 <dialog id="playroom" aria-label="逗猫">
 <div id="play-guide">移动鼠标或手指带小猫跑，点羽毛收获蹭蹭</div>
@@ -1732,11 +1734,12 @@ $('import-file').onchange=async()=>{
      }catch(error){tx.abort();reject(error)}
    });
    await editor();await window.renderDay();
+   if(data.stars!==undefined)invalidateSky();
    msg('已导入'+summary+(data.stars?'，共 '+data.stars.length+' 颗星星。':'。'));
  }catch(error){msg(error?.name==='QuotaExceededError'?'本机空间不足，未导入。':'导入失败，请检查日历或星星备份文件。')}
  finally{input.value=''}
 };
-let loadSky,storeSky;
+let loadSky,storeSky,cachedStarSha=null;
 let ticketOwnerRead=null,ticketOwnerWrite=null;
 if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.startsWith('/CAL67/')) {
  const project = 'https://api.github.com/repos/kunkun-ops/CAL67';
@@ -1748,7 +1751,7 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
  const fallback = file => file==='comfort.json' ? embedded.comfort||[] : embedded.days[file.slice(0,10)]||{};
  async function publicData(file) {
    if(published.has(file))return published.get(file);
-   const response=await fetch('./calendar-content/'+file,{cache:'no-store'});
+   const response=await fetch('./calendar-content/'+file,{cache:file==='stars.json'?'no-cache':'no-store'});
    if(response.status===404)return fallback(file);
    if(!response.ok)throw Error('暂时无法读取线上留言。');
    return response.json();
@@ -1762,7 +1765,15 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
  }
  loadSky=async()=>{
    if(unlocked){
-     const info=await readForEdit('stars.json');
+     const meta=await api(files+'stars.json?ref=main',{},true);
+     if(!meta){revision['stars.json']=null;return []}
+     if(cachedStarSha===meta.sha&&skyCache){
+       revision['stars.json']=meta.sha;
+       return skyCache;
+     }
+     const value=await api(project+'/git/blobs/'+meta.sha,{headers:{Accept:'application/vnd.github.raw+json'}});
+     const info={sha:meta.sha,value};
+     cachedStarSha=meta.sha;
      revision['stars.json']=info.sha;
      return info.sha?info.value:[];
    }
@@ -2133,7 +2144,44 @@ function fillSky(){
  }
  dust.append(dots);
 }
+function memoryDate(text){
+ const first=text.split(/\r?\n/,1)[0].trim();
+ const match=first.match(/^(\d{1,4})\s*\/\s*(\d{1,2})\s*\/\s*(\d{1,4})$/);
+ if(!match)return null;
+ const [,a,b,c]=match;
+ const [month,day,year]=a.length===4?[b,c,a]:[a,b,c];
+ if(year.length!==4||month.length>2||day.length>2||+year<1000)return null;
+ const key=Date.UTC(+year,+month-1,+day);
+ const date=new Date(key);
+ if(date.getUTCFullYear()!==+year||date.getUTCMonth()!==+month-1||date.getUTCDate()!==+day)return null;
+ return {key,label:[+month,+day,year].join('/')};
+}
+function chronological(items){
+ return items.map(item=>({item,key:memoryDate(item.text)?.key??Infinity}))
+   .sort((a,b)=>a.key-b.key).map(row=>row.item);
+}
+const starJump=$('star-jump');
+function numberStars(){
+ starJump.replaceChildren(new Option('按编号跳转',''));
+ starJump.disabled=!memories.length;
+ memories.forEach((item,i)=>{
+   const label=String(i+1).padStart(2,'0')+'　'+(memoryDate(item.text)?.label||'待补日期');
+   starJump.add(new Option(label,item.id));
+ });
+ if(memoryCard.open&&selectedStar){
+   const index=memories.findIndex(m=>m.id===selectedStar.id);
+   if(index>=0)$('album-label').textContent='我们的星空  ·  '+String(index+1).padStart(2,'0')+' / '+memories.length;
+ }
+}
+starJump.onchange=()=>{
+ const index=memories.findIndex(m=>m.id===starJump.value);
+ if(index<0)return;
+ starJump.value='';
+ field.children[index].scrollIntoView({block:'center',inline:'nearest'});
+ showMemory(memories[index]);
+};
 function placeStars(){
+ numberStars();
  field.replaceChildren();
  const cols=Math.max(3,Math.floor(field.clientWidth/110));
  const rows=Math.max(3,Math.floor(field.clientHeight/112));
@@ -2153,7 +2201,7 @@ function placeStars(){
    star.setAttribute('aria-label','回忆 '+(i+1)+' '+memory.text.slice(0,24));
    star.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ffd98a" d="M32 1Q35 28 62 32Q35 35 32 63Q29 36 2 32Q29 28 32 1"/><path fill="#fff4c7" d="M13 13Q32 27 51 13Q37 32 51 51Q32 37 13 51Q27 32 13 13"/><circle cx="32" cy="32" r="6" fill="white"/></svg>';
    if(memory.special)paintSpecial(star,memory.special);
-   star.onclick=()=>showMemory(memory);
+   star.onclick=()=>showMemory(memories.find(item=>item.id===memory.id)||memory);
    field.append(star);
  });
 }
@@ -2163,11 +2211,11 @@ function showMemory(memory){
  if(memory?.image)$('star-photo').src=memory.image;
  else $('star-photo').removeAttribute('src');
  const story=memory?.text||'';
- const dateLine=story.match(/^\s*(\d{1,4}[.\/-]\d{1,2}[.\/-]\d{1,4}|\d{4}年\d{1,2}月\d{1,2}日)[ \t]*\r?\n/);
+ const dateLine=memoryDate(story);
  $('album-label').textContent=memory?'我们的星空  ·  '+String(memories.indexOf(memory)+1).padStart(2,'0')+' / '+memories.length:'添加星星';
  $('album-date').hidden=!dateLine;
- $('album-date').textContent=dateLine?.[1]||'';
- $('star-story').textContent=story.slice(dateLine?.[0].length||0);
+ $('album-date').textContent=dateLine?.label||'';
+ $('star-story').textContent=dateLine?story.split(/\r?\n/).slice(1).join('\n'):story;
  $('star-story').hidden=!memory;
  $('star-edit').hidden=!!memory;
  $('star-form').reset();
@@ -2179,7 +2227,7 @@ function showMemory(memory){
  for(const kind of mediaKinds)previewMedia(kind,memory?.[kind]||null);
  $('star-form').elements.namedItem('size').value=memorySize(memory);refreshPreview();
  $('star-error').textContent='';
- $('star-change').hidden=!memory||!unlocked;
+ $('star-change').hidden=!memory||!unlocked||$('star-add').hidden;
  $('star-save').textContent=ticketSite?'保存并发布':'保存到本机';
  memoryCard.showModal();memoryCard.scrollTop=0;
 }
@@ -2216,27 +2264,68 @@ $('star-form').onsubmit=async e=>{
  if(!text||($('star-photo').hidden&&!mediaDraft.video&&!mediaDraft.audio)){$('star-error').textContent='至少选择一种照片、视频或音频，再写几句话。';return}
  if($('star-save').disabled)return;
  const entry={id:selectedStar?.id||crypto.randomUUID(),size:$('star-form').elements.namedItem('size').value,text,image:$('star-photo').hidden?null:$('star-photo').src,special:$('special').checked?starSettings():null,...mediaDraft};
- const updated=selectedStar?memories.map(m=>m===selectedStar?entry:m):[...memories,entry];
+ const updated=chronological(selectedStar?memories.map(m=>m.id===selectedStar.id?entry:m):[...memories,entry]);
  starSaving=true;$('star-close').disabled=true;$('star-edit').disabled=true;
  $('star-error').textContent='正在保存……';
  try{
    if(ticketSite)await storeSky(updated,entry);
    else await put('settings','memories',updated);
-   memories=updated;memoryCard.close();placeStars();
+   invalidateSky();skyCache=updated;memories=updated;memoryCard.close();placeStars();
    $('sky-message').textContent=ticketSite?'已提交，发布完成后刷新就能看到。':'已保存到本机。';
-   if(!selectedStar)field.lastElementChild.scrollIntoView({block:'nearest'});
+   field.children[updated.indexOf(entry)].scrollIntoView({block:'nearest'});
  }catch(error){$('star-error').textContent=error.message}
  finally{starSaving=false;$('star-close').disabled=false;$('star-edit').disabled=false}
 };
+let skyCache=null,skyRequest=null,skyGeneration=0;
+function invalidateSky(){
+ skyGeneration++;
+ skyCache=null;skyRequest=null;cachedStarSha=null;
+}
+function fetchStars(){
+ const owner=ticketSite&&unlocked;
+ if(skyRequest?.owner===owner)return skyRequest.promise;
+ const version=++skyGeneration;
+ const promise=(ticketSite?loadSky():get('settings','memories')).then(value=>{
+   if(version!==skyGeneration)return null;
+   if(!owner)cachedStarSha=null;
+   skyCache=chronological(value||[]);
+   return skyCache;
+ }).finally(()=>{if(version===skyGeneration)skyRequest=null});
+ skyRequest={owner,promise};
+ return promise;
+}
+function prepareStars(){
+ if(!skyCache&&!skyRequest)fetchStars().catch(()=>{});
+}
+if('requestIdleCallback' in window)requestIdleCallback(prepareStars,{timeout:1800});
+else setTimeout(prepareStars,800);
 $('open-sky').onclick=async()=>{
- menu(false);taps=0;field.replaceChildren();$('star-add').hidden=true;
- nightSky.showModal();fillSky();meteorTimer=setTimeout(meteor,850);$('sky-message').textContent='正在寻找星星……';
+ menu(false);taps=0;$('star-add').hidden=true;
+ nightSky.showModal();fillSky();meteorTimer=setTimeout(meteor,850);
+ const cached=skyCache;
+ if(cached){
+   memories=cached;placeStars();
+   $('sky-message').textContent=cached.length?'点亮一颗星，看看那一天。':'正在寻找星星……';
+ }else{
+   starJump.disabled=true;field.replaceChildren();$('sky-message').textContent='正在寻找星星……';
+ }
  try{
-   memories=ticketSite?await loadSky():await get('settings','memories')||[];
-   if(!nightSky.open)return;
-   placeStars();$('star-add').hidden=!unlocked;
+   const result=await fetchStars();
+   if(!result||!nightSky.open)return;
+   memories=result;
+   if(!cached||cached.length!==result.length||result.some((m,i)=>m.id!==cached[i].id||m.size!==cached[i].size||m.text!==cached[i].text||JSON.stringify(m.special)!==JSON.stringify(cached[i].special)))placeStars();
+   $('star-add').hidden=!unlocked;
+   if(memoryCard.open&&selectedStar&&unlocked){
+     const fresh=result.find(m=>m.id===selectedStar.id);
+     if(fresh&&fresh.text===selectedStar.text&&fresh.image===selectedStar.image&&fresh.video===selectedStar.video&&fresh.audio===selectedStar.audio){
+       selectedStar=fresh;
+       $('star-change').hidden=false;
+     }
+   }
    $('sky-message').textContent=memories.length?'点亮一颗星，看看那一天。':unlocked?'把第一段回忆挂上夜空吧。':'第一颗星还在路上。';
- }catch{$('sky-message').textContent='星空暂时打不开，请稍后重试。'}
+ }catch{
+   $('sky-message').textContent=cached?'暂时无法更新，正在显示上次的星空。':'星空暂时打不开，请稍后重试。';
+ }
 };
 window.addEventListener('resize',()=>{if(nightSky.open)placeStars()});
 
