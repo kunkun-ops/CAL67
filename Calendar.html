@@ -1793,6 +1793,7 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
  storeSky=async(updated,entry)=>{
    if(!unlocked||!key)throw Error('请重新登录。');
    const uploads=mediaKinds.filter(kind=>validMedia(kind,entry[kind]));
+   if(entry.image?.startsWith('data:image/jpeg;base64,'))uploads.push('image');
    if(!uploads.length)return commit('stars.json',updated);
    const head=await api(project+'/commits/main');
    const existing=await api(files+'stars.json?ref='+head.sha,{},true);
@@ -1801,7 +1802,7 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
    const gitPost=(path,body)=>api(project+'/git/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
    const saved={...entry};
    for(const kind of uploads){
-     const path='calendar-media/'+crypto.randomUUID()+(kind==='video'?'.mp4':'.m4a');
+     const path='calendar-media/'+crypto.randomUUID()+(kind==='image'?'.jpg':kind==='video'?'.mp4':'.m4a');
      const blob=await gitPost('blobs',{encoding:'base64',content:entry[kind].split(',')[1]});
      tree.push({path,mode:'100644',type:'blob',sha:blob.sha});
      saved[kind]=path;
@@ -1872,12 +1873,12 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
      if(isSky)stars=value;else if(isDay)days[id]=value;else if(isComfort)comfort=value;else tickets[id]=value;
    }
    for(const star of stars){
-     for(const kind of mediaKinds){
-       if(!assetPath(kind,star[kind]))continue;
+     for(const kind of ['image',...mediaKinds]){
+       if(kind==='image'?!/^calendar-media\/[a-f0-9-]{36}\.jpg$/.test(star.image):!assetPath(kind,star[kind]))continue;
        const item=tree.tree.find(item=>item.path===star[kind]);
        if(!item)throw Error('找不到星星附件。');
        const blob=await api(project+'/git/blobs/'+item.sha);
-       star[kind]='data:'+kind+'/mp4;base64,'+blob.content.replace(/\s/g,'');
+       star[kind]=(kind==='image'?'data:image/jpeg;base64,':'data:'+kind+'/mp4;base64,')+blob.content.replace(/\s/g,'');
      }
    }
    return {days,comfort,tickets,stars};
@@ -2273,7 +2274,7 @@ $('star-form').onsubmit=async e=>{
  if(pendingMedia.size){$('star-error').textContent='正在读取文件，请稍后再保存。';return}
  if(!text||($('star-photo').hidden&&!mediaDraft.video&&!mediaDraft.audio)){$('star-error').textContent='至少选择一种照片、视频或音频，再写几句话。';return}
  if($('star-save').disabled)return;
- const entry={id:selectedStar?.id||crypto.randomUUID(),size:$('star-form').elements.namedItem('size').value,text,image:$('star-photo').hidden?null:$('star-photo').src,special:$('special').checked?starSettings():null,...mediaDraft};
+ const entry={id:selectedStar?.id||crypto.randomUUID(),size:$('star-form').elements.namedItem('size').value,text,image:$('star-photo').hidden?null:$('star-photo').getAttribute('src'),special:$('special').checked?starSettings():null,...mediaDraft};
  const updated=chronological(selectedStar?memories.map(m=>m.id===selectedStar.id?entry:m):[...memories,entry]);
  starSaving=true;$('star-close').disabled=true;$('star-edit').disabled=true;
  $('star-error').textContent='正在保存……';
