@@ -1606,7 +1606,7 @@ async function get(store,key){try{await ready;const value=await new Promise((res
 async function put(store,key,value){await ready;return new Promise((resolve,reject)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).put(value,key);t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error);});}
 async function hash(password,salt){const bytes=new TextEncoder().encode(salt+password);const result=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(result),x=>x.toString(16).padStart(2,'0')).join('');}
 function msg(text){$('admin-message').textContent=text;}
-window.renderDay=async()=>{const page=pages[current],date=page.dataset.date;try{const data=await get('days',date);const blank=page.querySelector('.blank');blank.replaceChildren();if(data?.text){const el=document.createElement('div');el.className='day-message';el.textContent=data.text;blank.append(el);}if(data?.image){const img=document.createElement('img');img.className='day-photo';img.alt=date+' 的图片';img.src=data.image;blank.append(img);}}catch{}};
+window.renderDay=async()=>{const page=pages[current],date=page.dataset.date;try{const data=await get('days',date);if(page!==pages[current])return;const blank=page.querySelector('.blank');blank.replaceChildren();if(data?.text){const el=document.createElement('div');el.className='day-message';el.textContent=data.text;blank.append(el);}if(data?.image){const img=document.createElement('img');img.className='day-photo';img.alt=date+' 的图片';img.src=data.image;blank.append(img);}}catch{}};
 function preview(src){$('image-preview').hidden=!src;if(src)$('image-preview').src=src;else $('image-preview').removeAttribute('src');}
 async function editor(){const date=pages[current].dataset.date;const data=await get('days',date);$('auth-form').hidden=true;$('editor-form').hidden=false;$('edit-date').textContent=date;$('day-text').value=data?.text||'';$('day-file').value='';$('remove-image').checked=false;pendingImage=data?.image||null;preview(pendingImage);$('comfort-lines').value=(await getComfort()).join('\n');}
 $('admin-open').onclick=async()=>{modal.showModal();msg('');try{auth=await get('settings','auth');if(unlocked){await editor();}else{$('auth-form').hidden=false;$('editor-form').hidden=true;$('confirm-wrap').hidden=!!auth;$('admin-confirm').required=!auth;$('admin-password').value='';$('admin-confirm').value='';$('auth-intro').textContent=auth?'输入密码，编辑这一天。':'首次使用：设置你自己的管理密码。';$('auth-submit').textContent=auth?'解锁':'设置密码并开始';$('admin-password').focus();}}catch{msg('当前浏览器无法使用本地存储，请在普通浏览器中打开此文件。');}};
@@ -1749,12 +1749,22 @@ if (location.origin === 'https://kunkun-ops.github.io' && location.pathname.star
  const backupGet = get;
  const dayFile = date => date+'.json';
  const fallback = file => file==='comfort.json' ? embedded.comfort||[] : embedded.days[file.slice(0,10)]||{};
+ // Revalidate on every visit, retaining only the last parsed sky.
+ let publicSky=null;
  async function publicData(file) {
    if(published.has(file))return published.get(file);
-   const response=await fetch('./calendar-content/'+file,{cache:file==='stars.json'?'no-cache':'no-store'});
+   const sky=file==='stars.json';
+   const response=await fetch('./calendar-content/'+file,{cache:'no-cache',priority:sky?'low':'auto'});
    if(response.status===404)return fallback(file);
    if(!response.ok)throw Error('暂时无法读取线上留言。');
-   return response.json();
+   const tag=sky&&response.headers.get('etag');
+   if(tag&&publicSky?.tag===tag){
+     response.body?.cancel().catch(()=>{});
+     return publicSky.value;
+   }
+   const value=await response.json();
+   if(tag&&Array.isArray(value))publicSky={tag,value};
+   return value;
  }
  async function api(url,options={},allowMissing=false) {
    const response=await fetch(url,{...options,cache:'no-store',credentials:'omit',
@@ -2297,8 +2307,10 @@ function fetchStars(){
 function prepareStars(){
  if(!skyCache&&!skyRequest)fetchStars().catch(()=>{});
 }
-if('requestIdleCallback' in window)requestIdleCallback(prepareStars,{timeout:1800});
-else setTimeout(prepareStars,800);
+// Start the large request only when the visitor approaches the sky button.
+for(const event of ['pointerenter','focus','pointerdown']){
+ $('open-sky').addEventListener(event,prepareStars,{passive:true});
+}
 $('open-sky').onclick=async()=>{
  menu(false);taps=0;$('star-add').hidden=true;
  nightSky.showModal();fillSky();meteorTimer=setTimeout(meteor,850);
