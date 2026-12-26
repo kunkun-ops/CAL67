@@ -878,8 +878,8 @@ async function playNight(){
  music.preload='auto';
  if(nightShow.open)return;
  const frame=document.createElement('iframe');
- frame.title='今天换我给你一片天';
- frame.allow='autoplay';
+ frame.title='跨年花火大会';
+
  nightShow.prepend(frame);
  nightShow.showModal();
  const status=document.createElement('span');
@@ -892,7 +892,8 @@ async function playNight(){
  const doc=frame.contentDocument;
  doc.open();doc.write(html);doc.close();
  doc.addEventListener('keydown',e=>{if(e.key==='Escape')stopShow()});
- doc.getElementById('start').click();
+ doc.title=frame.title;
+ doc.querySelector('#intro h1').textContent=frame.title;
 }
 for(const sticker of document.querySelectorAll('.film-trigger')){
  const name=sticker.dataset.film;
