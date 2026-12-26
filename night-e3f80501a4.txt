@@ -209,28 +209,12 @@ function dust(i){
  for(let y=1;y<180;y+=3)for(let x=1;x<180;x+=3)if(data[(180*y+x)*4+3]>65)pts.push([x-90+rand(),y-90+rand(),rand(),rand()])
  return masks['dust'+i]=pts
 }
-let ac,noise,lastTime=-1
-function prime(){
- try{
- if(!ac){ac=new AudioContext();noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate)
- let a=noise.getChannelData(0),v=0
- for(let j=0;j<a.length;j++){let s=j/a.length;v=.91*v+.09*(Math.random()*2-1);a[j]=(v*3+(.3+1.4*(Math.random()<.004))*(Math.random()*2-1))*exp(-6*s)}}
- ac.resume().catch(()=>{})
- }catch{}
-}
-function bang(level){
- if(!noise||ac.state!=='running'||song.paused||song.muted)return
- let src=ac.createBufferSource(),vol=ac.createGain()
- src.buffer=noise;src.playbackRate.value=.72+Math.random()*.42;vol.gain.value=level*song.volume
- src.connect(vol).connect(ac.destination);src.start()
-}
 function finale(t,d,cy,exit){
  const step=14.39/60
  g.save();g.globalCompositeOperation='lighter'
  for(let n=0;n<=55;n++){
  let hit=81.56+n*step,s=t-hit
  if(s<0||s>1.65)continue
- if(lastTime<hit&&t-lastTime<.35)bang(n%4?.085:.23)
  let x=W*(.1+.8*((n*17)%29)/29),y=H*(n%2?.397:.118),R=S*(n%4?.085:.15)
  let f=1-exp(-4*s),h=1-exp(-4*max(0,s-.095)),drop=S*.052*s*s
  g.globalAlpha=(1-s/1.65)**2
@@ -256,7 +240,6 @@ function finale(t,d,cy,exit){
  if(s<0)continue
  let out=icon?ease((s-1.44)/.68):exit
  if(out>=1)continue
- if(k<4&&lastTime<hit&&t-lastTime<.35)bang(.18)
  let X=icon?W*(i%2?.74:.26):W/2+d*[-535,-345,-205,-67,70,260,400,540][k],Y=icon?H*(i%2?.116:.433):cy
  let scale=icon?min(S*.00204,H*.00148):d,base=[6,7,0,1,2,4,5,6,0,3,6,1,4,7][k]
  g.globalAlpha=.53*(1-out);glow(g,X,Y,scale*124,gems[base]+'bc')
@@ -293,7 +276,6 @@ function signature(t){
  if(t<72.8||t>96.2)return
  let d=min(W*.86,H*1.23)/1200,cy=.281*H,move=ease((t-79)/2.56),exit=ease((t-94.52)/1.68)
  if(t>80)finale(t,d,cy,exit)
- lastTime=t
  let r=d*1.52
  g.save();g.translate(W/2,cy);g.globalCompositeOperation='source-over'
  for(let side of [-1,1])for(let j=0;j<345;j++){
@@ -509,7 +491,7 @@ function captions(t){
  g.drawImage(cv,-w/2,-h/2,w,h);g.restore()
 }
 function animate(now){if(mode==='show'&&song.currentTime>=120){song.pause();song.onended()}paint(mode==='intro'?now/1000:mode==='done'?120:min(120,song.currentTime),mode!=='intro');if(mode!=='done')requestAnimationFrame(animate)}
-$('start').onclick=async()=>{prime();song.currentTime=0;try{await song.play();mode='show';$('intro').hidden=true}catch{$('start').textContent='重新播放'}}
+$('start').onclick=async()=>{song.currentTime=0;try{await song.play();mode='show';$('intro').hidden=true}catch{$('start').textContent='重新播放'}}
 song.onended=()=>{mode='done';paint(120,true);$('again').hidden=false}
 $('again').onclick=()=>{$('again').hidden=true;mode='intro';requestAnimationFrame(animate);$('start').click()}
 document.onvisibilitychange=()=>{if(mode==='show'){if(document.hidden)song.pause();else song.play().catch(()=>song.onended())}}
